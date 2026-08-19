@@ -27,3 +27,8 @@ export const IMAGES = {
 } as const satisfies Record<string, ImageAsset>;
 
 export const LOGO = { width: 560, height: 560 };
+
+// Some na URL do logotipo (`/logo.png?v=...`) para furar o cache de 30
+// dias quando a arte muda. Nome de arquivo fixo + cache longo, sem isto,
+// mantém o logotipo antigo na tela de quem já visitou o site.
+export const ASSET_VERSION = '3f980f01';

@@ -51,6 +51,8 @@ As artes originais ficam em `design-source/masters/` e **nunca** são publicadas
 
 Para trocar logo ou favicon: substitua o arquivo em `design-source/masters/` e rode `npm run images`. Nada mais precisa mudar no código.
 
+O logotipo e os favicons têm nome de arquivo fixo e o nginx os serve com cache de 30 dias — trocar a arte sem mais nada deixaria o logotipo antigo na tela de quem já visitou o site, por semanas. Por isso o script calcula um hash dos arquivos de marca (`ASSET_VERSION`, exportado em `src/imagePlaceholders.ts`) e carimba `?v=<hash>` nos `<link rel="icon">` do `index.html`, nos ícones do `site.webmanifest` e nas URLs do logotipo em `App.tsx`. O carimbo cobre **apenas** os arquivos da raiz de `public/`: as fotos em `assets/` e `unidades/` ficam de fora de propósito — o `<link rel="preload">` do hero aponta para `/assets/hero-bg.webp` sem versão, e versionar só o preload faria o navegador baixar o LCP duas vezes.
+
 Use sempre `<SmartImage name="chave" />` para fotos — ele entrega WebP com fallback, `srcset`, `width`/`height` (evita CLS) e `loading="lazy"`. Marque `priority` **apenas** no fundo do Hero, que é o elemento de LCP.
 
 ### Conteúdo de FAQ

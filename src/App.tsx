@@ -11,6 +11,7 @@ import FloatingContact from './FloatingContact.tsx';
 import WhatsAppModal from './WhatsAppModal.tsx';
 import { FAQ } from './faq';
 import { useSeo, PHONE, PHONE_E164, type ViewKey } from './seo';
+import { ASSET_VERSION } from './imagePlaceholders';
 
 // Rotas secundárias entram por code splitting: quem chega pela home não baixa
 // o formulário de inscrição — de longe o maior componente do site — nem as
@@ -25,6 +26,14 @@ const DataDeletion = lazy(() => import('./DataDeletion.tsx'));
 /* Duas curvas para o site inteiro. Um conjunto pequeno e repetido é o que
    separa uma animação sóbria de uma colcha de retalhos: tudo desacelera com
    o mesmo tempo, então o movimento vira ritmo em vez de ruído. */
+// O logotipo tem nome de arquivo fixo e o servidor o entrega com cache de 30
+// dias. A impressão digital gerada pelo pipeline de imagens muda a URL junto com
+// a arte — sem ela, quem já visitou o site continua vendo o logotipo antigo por
+// semanas, mesmo depois do deploy. Gerada em scripts/build-images.py.
+const LOGO_SRC = `/logo-280.png?v=${ASSET_VERSION}`;
+const LOGO_SRCSET_PNG = `/logo-280.png?v=${ASSET_VERSION} 280w, /logo.png?v=${ASSET_VERSION} 560w`;
+const LOGO_SRCSET_WEBP = `/logo-280.webp?v=${ASSET_VERSION} 280w, /logo.webp?v=${ASSET_VERSION} 560w`;
+
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 const EASE_SOFT = [0.21, 0.47, 0.32, 0.98] as const;
 
@@ -157,10 +166,10 @@ const Navbar = ({ navigateTo }: { navigateTo: (path: string, view: ViewKey) => v
       <div className="max-w-7xl mx-auto px-5 lg:px-8 flex justify-between items-center">
         <a href="#home" aria-label="Fênix Funerária — voltar ao início" className="flex flex-col items-center justify-center group transition-transform active:scale-95">
           <picture>
-            <source type="image/webp" srcSet="/logo-280.webp 280w, /logo.webp 560w" sizes="(min-width: 1024px) 80px, 64px" />
+            <source type="image/webp" srcSet={LOGO_SRCSET_WEBP} sizes="(min-width: 1024px) 80px, 64px" />
             <img
-              src="/logo-280.png"
-              srcSet="/logo-280.png 280w, /logo.png 560w"
+              src={LOGO_SRC}
+              srcSet={LOGO_SRCSET_PNG}
               sizes="(min-width: 1024px) 80px, 64px"
               width={560}
               height={560}
@@ -1713,8 +1722,8 @@ const IntroOverlay = ({ onFinish }: { onFinish: () => void }) => {
         }
       >
         <img
-          src="/logo-280.png"
-          srcSet="/logo-280.png 280w, /logo.png 560w"
+          src={LOGO_SRC}
+          srcSet={LOGO_SRCSET_PNG}
           sizes="144px"
           width={560}
           height={560}

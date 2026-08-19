@@ -17,9 +17,11 @@ e rode o script de novo. Nada mais precisa ser alterado no código.
 """
 
 import base64
+import hashlib
 import io
 import json
 import os
+import re
 import shutil
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -310,7 +312,52 @@ def build_og_image():
 
 # ---------------------------------------------------------------------------
 
-def write_placeholders(placeholders, logo_size):
+def asset_version():
+    """Impressão digital dos arquivos de marca.
+
+    Logotipo e favicons têm nome fixo (`logo.png`, `favicon.ico`, ...) e o nginx
+    os serve com cache de 30 dias. Sem uma marca de versão na URL, trocar a
+    identidade visual não chega a quem já visitou o site: o navegador continua
+    entregando o arquivo antigo por semanas, e a pessoa jura que "voltou a logo
+    velha". O hash resolve isso porque muda a URL sempre que a arte muda — e só
+    quando ela muda, preservando o cache no resto do tempo.
+    """
+    h = hashlib.sha1()
+    for nome in ("logo.png", "logo-280.png", "favicon.ico", "icon-512.png"):
+        with open(os.path.join(PUBLIC, nome), "rb") as fh:
+            h.update(fh.read())
+    return h.hexdigest()[:8]
+
+
+# Só os arquivos de marca, que vivem na raiz de public/ — daí o `[^"/]`, que
+# impede o casamento com qualquer coisa em subpasta. As fotos (assets/, unidades/)
+# precisam ficar de fora: o preload do hero aponta para /assets/hero-bg.webp sem
+# versão, e carimbar só o preload faria o navegador baixar o LCP duas vezes.
+_MARCA = r"[^\"/]+?\.(?:ico|png|webp)"
+_VERSAO_ANTIGA = r"(?:\?v=[0-9a-f]+)?"
+
+
+def stamp_version(version):
+    """Carimba `?v=<hash>` nas referências de logotipo e ícones."""
+    alvos = [
+        # No index.html só os `href=` de <link rel="icon|apple-touch-icon">.
+        # De propósito não toca nas URLs absolutas do JSON-LD nem no og:image:
+        # o Facebook e o Google indexam por URL, e trocá-la a cada build
+        # descartaria o cache social já aquecido.
+        (os.path.join(ROOT, "index.html"), rf'(href="/{_MARCA}){_VERSAO_ANTIGA}"'),
+        (os.path.join(PUBLIC, "site.webmanifest"), rf'("src": "/{_MARCA}){_VERSAO_ANTIGA}"'),
+    ]
+    for caminho, padrao in alvos:
+        with open(caminho, encoding="utf-8") as fh:
+            texto = fh.read()
+        novo, trocas = re.subn(padrao, rf'\1?v={version}"', texto)
+        if novo != texto:
+            with open(caminho, "w", encoding="utf-8") as fh:
+                fh.write(novo)
+        print(f"  {os.path.relpath(caminho, ROOT)}: {trocas} referência(s) marcadas")
+
+
+def write_placeholders(placeholders, logo_size, version):
     lines = [
         "// GERADO POR scripts/build-images.py — não edite à mão.",
         "// Metadados das imagens: dimensões (evitam layout shift/CLS),",
@@ -333,6 +380,11 @@ def write_placeholders(placeholders, logo_size):
     lines.append("")
     lines.append(f"export const LOGO = {{ width: {logo_size[0]}, height: {logo_size[1]} }};")
     lines.append("")
+    lines.append("// Some na URL do logotipo (`/logo.png?v=...`) para furar o cache de 30")
+    lines.append("// dias quando a arte muda. Nome de arquivo fixo + cache longo, sem isto,")
+    lines.append("// mantém o logotipo antigo na tela de quem já visitou o site.")
+    lines.append(f"export const ASSET_VERSION = '{version}';")
+    lines.append("")
     with open(os.path.join(ROOT, "src", "imagePlaceholders.ts"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines))
 
@@ -343,7 +395,12 @@ def main():
     logo_size = build_logo()
     build_icons()
     build_og_image()
-    write_placeholders(placeholders, logo_size)
+
+    print("\nMarcando a versão da identidade visual:")
+    version = asset_version()
+    stamp_version(version)
+    write_placeholders(placeholders, logo_size, version)
+    print(f"  versão: {version}")
 
     total = sum(
         os.path.getsize(os.path.join(dp, f))
