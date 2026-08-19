@@ -1,17 +1,32 @@
-import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo, lazy, Suspense } from 'react';
 import { motion, AnimatePresence, MotionConfig, useScroll, useSpring, useTransform, useReducedMotion } from 'motion/react';
 import {
   Phone, MapPin, Clock, Heart, ShieldCheck, Globe, FileText, Users,
   CheckCircle2, Star, Menu, X, ArrowRight, Send, ChevronLeft, ChevronRight,
   Flower2, Truck, Home, BookOpen, Award, HandHeart, Crown, Sparkles,
-  ClipboardCheck, Coffee, ExternalLink, Instagram, Facebook
+  ClipboardCheck, Instagram, Facebook, Plus, BadgeCheck, Landmark, HelpCircle
 } from 'lucide-react';
-import InscricaoDigital from './InscricaoDigital.tsx';
+import SmartImage, { type ImageName } from './SmartImage';
 import FloatingContact from './FloatingContact.tsx';
-import PrivacyPolicy from './PrivacyPolicy.tsx';
-import TermsOfService from './TermsOfService.tsx';
-import DataDeletion from './DataDeletion.tsx';
 import WhatsAppModal from './WhatsAppModal.tsx';
+import { FAQ } from './faq';
+import { useSeo, PHONE, PHONE_E164, type ViewKey } from './seo';
+
+// Rotas secundárias entram por code splitting: quem chega pela home não baixa
+// o formulário de inscrição — de longe o maior componente do site — nem as
+// páginas jurídicas, que quase ninguém abre.
+const InscricaoDigital = lazy(() => import('./InscricaoDigital.tsx'));
+const PrivacyPolicy = lazy(() => import('./PrivacyPolicy.tsx'));
+const TermsOfService = lazy(() => import('./TermsOfService.tsx'));
+const DataDeletion = lazy(() => import('./DataDeletion.tsx'));
+
+/* ========== VOCABULÁRIO DE MOVIMENTO ========== */
+
+/* Duas curvas para o site inteiro. Um conjunto pequeno e repetido é o que
+   separa uma animação sóbria de uma colcha de retalhos: tudo desacelera com
+   o mesmo tempo, então o movimento vira ritmo em vez de ruído. */
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+const EASE_SOFT = [0.21, 0.47, 0.32, 0.98] as const;
 
 /* ========== UTILITY COMPONENTS ========== */
 
@@ -19,10 +34,10 @@ const FadeIn: React.FC<{ children: React.ReactNode; delay?: number; className?: 
   const reduceMotion = useReducedMotion();
   return (
     <motion.div
-      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 30, filter: 'blur(6px)' }}
+      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24, filter: 'blur(6px)' }}
       whileInView={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, filter: 'blur(0px)' }}
       viewport={{ once: true, margin: '-80px' }}
-      transition={{ duration: 0.8, delay, ease: [0.21, 0.47, 0.32, 0.98] }}
+      transition={{ duration: 0.8, delay, ease: EASE_SOFT }}
       className={className}
     >
       {children}
@@ -30,12 +45,17 @@ const FadeIn: React.FC<{ children: React.ReactNode; delay?: number; className?: 
   );
 };
 
-const SectionLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span className="text-secondary font-bold tracking-[0.2em] uppercase text-xs mb-4 block">{children}</span>
+/* Etiqueta de seção: filete + versalete. O filete dá um ponto de partida para
+   o olho e evita que o texto miúdo pareça solto acima do título. */
+const SectionLabel: React.FC<{ children: React.ReactNode; tone?: 'light' | 'dark' }> = ({ children, tone = 'light' }) => (
+  <span className={`inline-flex items-center gap-3 font-bold tracking-[0.22em] uppercase text-[0.7rem] mb-5 ${tone === 'dark' ? 'text-gold-light' : 'text-secondary'}`}>
+    <span aria-hidden="true" className={`h-px w-8 ${tone === 'dark' ? 'bg-gold-light/50' : 'bg-secondary/40'}`} />
+    {children}
+  </span>
 );
 
 const SectionTitle: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
-  <h2 className={`text-3xl md:text-4xl lg:text-[2.75rem] font-serif text-text-main mb-5 leading-tight ${className}`}>{children}</h2>
+  <h2 className={`text-[1.75rem] sm:text-4xl lg:text-[2.75rem] font-serif text-text-main mb-5 leading-[1.15] tracking-[-0.015em] text-balance ${className}`}>{children}</h2>
 );
 
 /* Counter hook */
@@ -81,54 +101,111 @@ const WhatsAppIcon = () => (
 
 /* ========== NAVBAR ========== */
 
-const Navbar = ({ navigateTo }: { navigateTo: (path: string, view: any) => void }) => {
+/* Âncoras da navegação, compartilhadas entre barra do topo, menu e rodapé. */
+const NAV_LINKS = [
+  { name: 'Planos', href: '#plans' },
+  { name: 'Coberturas', href: '#coverage' },
+  { name: 'Sobre Nós', href: '#about' },
+  { name: 'Unidades', href: '#units' },
+  { name: 'Dúvidas', href: '#faq' },
+  { name: 'Contato', href: '#contact' },
+];
+
+const Navbar = ({ navigateTo }: { navigateTo: (path: string, view: ViewKey) => void }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('');
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 100,
     damping: 30,
     restDelta: 0.001
   });
-  
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', onScroll);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const links = [
-    { name: 'Início', href: '#home' },
-    { name: 'Planos', href: '#plans' },
-    { name: 'Sobre Nós', href: '#about' },
-    { name: 'Coberturas', href: '#coverage' },
-    { name: 'Depoimentos', href: '#testimonials' },
-    { name: 'Contato', href: '#contact' },
-  ];
+  // Acende no menu a seção que está sendo lida. A margem recorta a viewport
+  // até uma faixa central estreita — sem isso, seções curtas acendem duas
+  // entradas ao mesmo tempo enquanto a página rola.
+  useEffect(() => {
+    const sections = NAV_LINKS
+      .map((l) => document.getElementById(l.href.slice(1)))
+      .filter((el): el is HTMLElement => el !== null);
+    if (!sections.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((e) => e.isIntersecting);
+        if (visible) setActiveSection(visible.target.id);
+      },
+      { rootMargin: '-45% 0px -45% 0px' }
+    );
+    sections.forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
+  }, []);
+
+  const links = NAV_LINKS;
 
   return (
     <header className={`fixed top-0 w-full z-50 transition-all duration-500 ${(scrolled || mobileOpen) ? 'navbar-scrolled bg-white/95 backdrop-blur-md shadow-md py-3' : 'bg-transparent py-5'}`}>
       <motion.div className="scroll-progress" style={{ scaleX }} />
       <div className="max-w-7xl mx-auto px-5 lg:px-8 flex justify-between items-center">
-        <a href="#home" className="flex flex-col items-center justify-center group transition-transform active:scale-95">
-          <img 
-            src="/logo.png" 
-            alt="Fênix Funerária Logo" 
-            className="h-16 md:h-20 lg:h-24 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_4px_12px_rgba(0,0,0,0.15)] -my-3 md:-my-4 lg:-my-5" 
-          />
+        <a href="#home" aria-label="Fênix Funerária — voltar ao início" className="flex flex-col items-center justify-center group transition-transform active:scale-95">
+          <picture>
+            <source type="image/webp" srcSet="/logo-280.webp 280w, /logo.webp 560w" sizes="(min-width: 1024px) 80px, 64px" />
+            <img
+              src="/logo-280.png"
+              srcSet="/logo-280.png 280w, /logo.png 560w"
+              sizes="(min-width: 1024px) 80px, 64px"
+              width={560}
+              height={560}
+              alt="Fênix Funerária"
+              className={`w-auto object-contain transition-all duration-500 group-hover:scale-105 drop-shadow-[0_3px_10px_rgba(0,0,0,0.25)] ${(scrolled || mobileOpen) ? 'h-12 md:h-14' : 'h-16 md:h-[4.5rem] lg:h-20'}`}
+            />
+          </picture>
           <span className={`text-[0.65rem] md:text-[0.75rem] font-black tracking-[0.4em] transition-colors uppercase pl-[0.4em] mt-1 ${(scrolled || mobileOpen) ? 'text-text-soft' : 'text-white/90'}`}>
             Funerária
           </span>
         </a>
 
-        <nav className="hidden lg:flex items-center gap-7">
-          {links.map(l => (
-            <a key={l.name} href={l.href} className={`text-sm font-medium transition-colors relative after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1px] after:bg-current after:transition-all hover:after:w-full ${scrolled ? 'text-text-soft hover:text-primary' : 'text-white/80 hover:text-white'}`}>
-              {l.name}
-            </a>
-          ))}
-          
-          <div className="flex items-center gap-3 border-l border-white/20 pl-3">
+        <nav className="hidden lg:flex items-center gap-7" aria-label="Navegação principal">
+          {links.map(l => {
+            const isActive = activeSection === l.href.slice(1);
+            return (
+              <a
+                key={l.name}
+                href={l.href}
+                aria-current={isActive ? 'true' : undefined}
+                className={`text-sm transition-colors relative py-1 after:content-[''] after:absolute after:-bottom-0.5 after:left-0 after:h-px after:bg-current after:transition-[width] after:duration-300 hover:after:w-full ${isActive ? 'after:w-full' : 'after:w-0'} ${
+                  scrolled
+                    ? isActive ? 'text-primary font-bold' : 'text-text-soft font-medium hover:text-primary'
+                    : isActive ? 'text-white font-bold' : 'text-white/80 font-medium hover:text-white'
+                }`}
+              >
+                {l.name}
+              </a>
+            );
+          })}
+
+          {/* Numa funerária o telefone é o produto: precisa estar sempre à mão. */}
+          <a
+            href={`tel:${PHONE_E164}`}
+            className={`hidden xl:flex flex-col justify-center leading-tight border-l pl-5 py-2 min-h-[44px] transition-colors ${scrolled ? 'border-gray-200' : 'border-white/20'}`}
+          >
+            <span className={`text-[0.6rem] font-black uppercase tracking-[0.18em] ${scrolled ? 'text-gold' : 'text-gold-light'}`}>
+              Plantão 24 horas
+            </span>
+            <span className={`text-sm font-bold tabular-nums ${scrolled ? 'text-primary' : 'text-white'}`}>
+              {PHONE}
+            </span>
+          </a>
+
+          <div className={`flex items-center gap-3 border-l pl-3 ${scrolled ? 'border-gray-200' : 'border-white/20'}`}>
             <a href="https://www.instagram.com/fenixfunerariaoficial?igsh=NnBldWkxdDN4eGxo" target="_blank" rel="noopener noreferrer" className={`w-8 h-8 rounded-full flex items-center justify-center transition-all hover:scale-110 hover:text-white hover:bg-gradient-to-tr hover:from-[#f9ce34] hover:via-[#ee2a7b] hover:to-[#6228d7] ${scrolled ? 'text-text-soft bg-black/5 hover:bg-none border border-gray-200' : 'text-white/85 bg-white/10 hover:bg-none border border-white/10'}`} aria-label="Instagram">
               <Instagram size={16} />
             </a>
@@ -157,6 +234,19 @@ const Navbar = ({ navigateTo }: { navigateTo: (path: string, view: any) => void 
             className="lg:hidden bg-white/95 backdrop-blur-xl border-t border-gray-100 overflow-hidden"
           >
             <div className="px-5 py-6 flex flex-col gap-2">
+              {/* No celular, ligar é o caminho mais curto — vem antes do menu. */}
+              <a
+                href={`tel:${PHONE_E164}`}
+                className="mb-4 flex items-center gap-4 p-4 rounded-2xl bg-primary/5 border border-primary/10"
+              >
+                <span className="w-11 h-11 rounded-xl bg-primary text-white flex items-center justify-center shrink-0">
+                  <Phone size={20} />
+                </span>
+                <span className="flex flex-col leading-tight">
+                  <span className="text-[0.6rem] font-black uppercase tracking-[0.18em] text-gold">Plantão 24 horas</span>
+                  <span className="text-lg font-bold text-primary tabular-nums">{PHONE}</span>
+                </span>
+              </a>
               {links.map((l, i) => (
                 <motion.a 
                   key={l.name} 
@@ -213,14 +303,24 @@ const Hero = () => {
 
   return (
     <section id="home" className="relative min-h-screen flex items-center overflow-hidden">
-      {/* Parallax Background */}
+      {/* Parallax Background — é a imagem de LCP, por isso carrega com prioridade */}
       <motion.div style={{ y: bgY }} className="absolute inset-0 z-0 will-change-transform">
-        <img src="/assets/hero-bg.png" alt="Céu Sereno" className="w-full h-[130%] object-cover object-center" />
+        <SmartImage
+          name="assets/hero-bg"
+          alt=""
+          priority
+          sizes="100vw"
+          className="w-full h-[130%]"
+          imgClassName="w-full h-full object-cover object-center"
+        />
       </motion.div>
 
-      <div className="absolute inset-0 bg-primary/15 z-[1]" />
-      <div className="absolute inset-0 bg-gradient-to-t from-primary/70 via-primary/5 to-transparent z-[1]" />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-transparent z-[1]" />
+      {/* Véu de leitura. A foto de céu é clara justamente no centro, onde fica
+          o texto — sem escurecer essa faixa, o branco e o dourado perdem
+          contraste e o título some no fundo. Escurecer também assenta o tom:
+          um azul mais profundo lê como sóbrio, não como banco de imagens. */}
+      <div className="absolute inset-0 bg-primary/25 z-[1]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-primary/25 to-primary/75 z-[1]" />
 
       <div className="absolute inset-0 z-[1] overflow-hidden pointer-events-none">
         <div className="absolute -top-20 right-[10%] w-[400px] h-[400px] bg-white/5 rounded-full blur-3xl" />
@@ -234,14 +334,26 @@ const Hero = () => {
       </div>
 
       <motion.div style={{ y: textY, opacity: textOpacity }} className="relative z-10 max-w-5xl mx-auto px-5 lg:px-8 text-center pt-28 pb-16 md:pt-40 md:pb-24 mt-0">
-        <span className="inline-block py-1.5 px-3 sm:py-2 sm:px-5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white/90 text-[10px] sm:text-xs font-bold tracking-wider sm:tracking-[0.25em] uppercase mb-8 shadow-xl">
-          ✓ Atendimento Humanizado 24h · Todas as Religiões
+        <span className="inline-flex items-center gap-2 py-1.5 px-3 sm:py-2 sm:px-5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white text-[10px] sm:text-xs font-bold tracking-wider sm:tracking-[0.22em] uppercase mb-8 shadow-xl">
+          <BadgeCheck size={14} className="text-gold-light shrink-0" aria-hidden="true" />
+          Atendimento humanizado 24h · Todas as religiões
         </span>
-        <motion.h1 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }} className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-serif text-white leading-[1.05] mb-8">
+        <motion.h1 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }} className="text-[1.9rem] sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5.25rem] font-serif text-white leading-[1.06] tracking-[-0.02em] text-balance mb-6">
           Apoio completo nos momentos mais <strong className="text-gold font-normal italic">difíceis</strong>.
         </motion.h1>
-        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.6 }} className="text-sm sm:text-base md:text-xl text-white font-normal drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] max-w-3xl mx-auto mb-12 leading-relaxed">
-          Assistência funerária com dignidade e respeito a <strong className="text-gold-light font-semibold">todas as religiões e crenças</strong>. Sua família protegida com quem realmente entende de cuidado.
+
+        {/* Slogan da casa — vem do selo oficial da Fênix, não é texto de marketing. */}
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.9, delay: 0.4 }}
+          className="font-serif italic text-gold-light text-lg sm:text-2xl md:text-[1.75rem] tracking-wide mb-8 drop-shadow-[0_2px_14px_rgba(0,0,0,0.75)]"
+        >
+          “Sua amiga certa nas horas incertas”
+        </motion.p>
+
+        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.6 }} className="text-sm sm:text-base md:text-xl text-white font-normal drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] max-w-3xl mx-auto mb-12 leading-relaxed text-pretty">
+          Planos funerários a partir de <strong className="text-gold-light font-semibold">R$ 53 por mês</strong>, com até 7 dependentes e assistência 24 horas em Goiás. Sua família protegida por quem cuida de famílias goianas há mais de 20 anos.
         </motion.p>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.8 }} className="flex flex-col sm:flex-row items-center justify-center gap-5 mb-10">
@@ -272,9 +384,11 @@ const Hero = () => {
           className="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-6 mt-10"
         >
           {[
-            { icon: <Users size={16} className="text-gold-light" />, label: "+10.000 famílias atendidas" },
-            { icon: <MapPin size={16} className="text-gold-light" />, label: "3 unidades em Goiás" },
-            { icon: <Globe size={16} className="text-gold-light" />, label: "Todas as religiões" }
+            { icon: <Users size={16} className="text-gold-light" />, label: "+170 mil pessoas atendidas" },
+            { icon: <MapPin size={16} className="text-gold-light" />, label: "3 unidades próprias em Goiás" },
+            // Credencial oficial: num setor em que a confiança é tudo, ela vale
+            // mais do que qualquer adjetivo — por isso sobe para a primeira dobra.
+            { icon: <Landmark size={16} className="text-gold-light" />, label: "Autorizada pelo Ministério da Justiça" }
           ].map((item, index) => (
             <motion.div
               key={index}
@@ -312,7 +426,15 @@ const Hero = () => {
 /* ========== DIFFERENTIALS ========== */
 
 const UnitImagesCarousel = () => {
-  const images = ['/aparecida.png', '/aparecida 2.png', '/assets/catalao.jpeg', '/ipameri.png'];
+  const images = useMemo(
+    () => [
+      { name: 'unidades/aparecida-1' as const, alt: 'Fachada da unidade matriz da Fênix Funerária em Aparecida de Goiânia' },
+      { name: 'unidades/aparecida-2' as const, alt: 'Estrutura interna da unidade da Fênix Funerária em Aparecida de Goiânia' },
+      { name: 'unidades/catalao' as const, alt: 'Unidade da Fênix Funerária em Catalão, Goiás' },
+      { name: 'unidades/ipameri' as const, alt: 'Unidade da Fênix Funerária em Ipameri, Goiás' },
+    ],
+    []
+  );
   const [current, setCurrent] = useState(0);
 
   useEffect(() => {
@@ -325,16 +447,22 @@ const UnitImagesCarousel = () => {
   return (
     <div className="w-full h-full relative">
       <AnimatePresence mode="wait">
-        <motion.img
+        <motion.div
           key={current}
-          src={images[current]}
-          alt="Unidades Fênix"
           initial={{ opacity: 0, scale: 1.05 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.8 }}
-          className="w-full h-full object-cover absolute inset-0"
-        />
+          transition={{ duration: 0.8, ease: EASE_OUT }}
+          className="absolute inset-0"
+        >
+          <SmartImage
+            name={images[current].name}
+            alt={images[current].alt}
+            sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+            className="w-full h-full"
+            imgClassName="w-full h-full object-cover"
+          />
+        </motion.div>
       </AnimatePresence>
       <div className="absolute bottom-4 right-4 flex gap-1 z-20 pointer-events-none">
         {images.map((_, idx) => (
@@ -350,12 +478,12 @@ const UnitImagesCarousel = () => {
 
 const Differentials = () => {
   const items = [
-    { icon: <Clock size={24} />, title: 'Atendimento 24h', desc: 'Estamos sempre aqui. Dia, noite, feriados — você nunca estará sozinho.', image: '/assets/diff_24h.png', accent: 'from-primary to-secondary' },
-    { icon: <Heart size={24} />, title: 'Planos Acessíveis', desc: 'Proteção que cabe no bolso, com planos a partir de R$ 53/mês para toda a família.', image: '/assets/diff_plans.png', accent: 'from-gold to-gold-light' },
-    { icon: <Globe size={24} />, title: 'Todas as Religiões', desc: 'Respeitamos cada crença e tradição. Católicos, evangélicos, espíritas e todas as fés.', image: '/assets/diff_religions.png', accent: 'from-secondary to-accent' },
-    { icon: <ShieldCheck size={24} />, title: 'Suporte Completo', desc: 'Cuidamos de tudo com carinho — da documentação ao acolhimento da sua família.', image: '/assets/diff_support.png', accent: 'from-primary to-secondary' },
-    { icon: <Truck size={24} />, title: 'Cobertura Ampla', desc: 'Translado conforme o plano: Fênix até 280 km, Ônix todo Goiás e Brasília.', image: '/assets/diff_coverage.png', accent: 'from-gold to-gold-light' },
-    { icon: <HandHeart size={24} />, title: 'Respeito e Dignidade', desc: 'Cada família é única. Tratamos cada despedida com o amor que ela merece.', image: '/assets/diff_dignity.png', accent: 'from-secondary to-accent' },
+    { icon: <Clock size={24} />, title: 'Atendimento 24h', desc: 'Estamos sempre aqui. Dia, noite, feriados — você nunca estará sozinho.', image: 'assets/diff_24h' as const, alt: 'Equipe da Fênix Funerária de plantão durante a madrugada', accent: 'from-primary to-secondary' },
+    { icon: <Heart size={24} />, title: 'Planos Acessíveis', desc: 'Proteção que cabe no bolso, com planos a partir de R$ 53/mês para toda a família.', image: 'assets/diff_plans' as const, alt: 'Família reunida analisando as opções de plano funerário', accent: 'from-gold to-gold-light' },
+    { icon: <Globe size={24} />, title: 'Todas as Religiões', desc: 'Respeitamos cada crença e tradição. Católicos, evangélicos, espíritas e todas as fés.', image: 'assets/diff_religions' as const, alt: 'Símbolos de diferentes religiões representando o respeito a todas as crenças', accent: 'from-secondary to-accent' },
+    { icon: <ShieldCheck size={24} />, title: 'Suporte Completo', desc: 'Cuidamos de tudo com carinho — da documentação ao acolhimento da sua família.', image: 'assets/diff_support' as const, alt: 'Atendente da Fênix acolhendo um familiar durante o atendimento', accent: 'from-primary to-secondary' },
+    { icon: <Truck size={24} />, title: 'Cobertura Ampla', desc: 'Translado conforme o plano: Fênix até 280 km, Ônix todo Goiás e Brasília.', image: 'assets/diff_coverage' as const, alt: 'Veículo de translado da Fênix Funerária em estrada de Goiás', accent: 'from-gold to-gold-light' },
+    { icon: <HandHeart size={24} />, title: 'Respeito e Dignidade', desc: 'Cada família é única. Tratamos cada despedida com o amor que ela merece.', image: 'assets/diff_dignity' as const, alt: 'Sala de velório da Fênix preparada com ornamentação floral', accent: 'from-secondary to-accent' },
   ];
 
   return (
@@ -381,7 +509,13 @@ const Differentials = () => {
                   {item.title === 'Atendimento 24h' ? (
                     <UnitImagesCarousel />
                   ) : (
-                    <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                    <SmartImage
+                      name={item.image}
+                      alt={item.alt}
+                      sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+                      className="w-full h-full"
+                      imgClassName="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    />
                   )}
                   <div className="absolute bottom-4 left-4 z-20 flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-white/95 text-primary flex items-center justify-center shadow-md">
@@ -473,19 +607,18 @@ const Plans = () => {
                 className={`relative p-10 rounded-[3rem] border ${plan.color} border-t-[5px] h-full flex flex-col transition-shadow duration-500 ${plan.highlight ? 'bg-primary text-white shadow-volumetric' : 'bg-white border-gray-100 shadow-premium'
                 }`}>
                 {plan.highlight && (
-                  <motion.div 
-                    animate={{ scale: [1, 1.05, 1] }} 
-                    transition={{ repeat: Infinity, duration: 2 }}
-                    className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 badge-popular z-10"
-                  >
-                    ★ Mais Popular
-                  </motion.div>
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 badge-popular z-10 inline-flex items-center gap-1.5">
+                    <Star size={11} fill="currentColor" aria-hidden="true" />
+                    Mais escolhido
+                  </div>
                 )}
                 <h3 className={`text-3xl font-serif mb-3 ${plan.highlight ? 'text-white' : 'text-text-main'}`}>{plan.name}</h3>
-                <p className={`text-base mb-8 ${plan.highlight ? 'text-white/80' : 'text-text-soft'}`}>{plan.desc}</p>
-                <div className="mb-8 p-6 bg-white/5 rounded-2xl border border-white/10">
-                  <span className="text-5xl font-bold tracking-tight">{plan.price}</span>
-                  <span className={`text-base ml-1 ${plan.highlight ? 'text-white/60' : 'text-text-soft'}`}>{plan.period}</span>
+                <p className={`text-base mb-8 ${plan.highlight ? 'text-white/85' : 'text-text-soft'}`}>{plan.desc}</p>
+                {/* A caixa de preço precisa de tratamento por variante: o
+                    branco translúcido só tem contraste sobre o cartão azul. */}
+                <div className={`mb-8 p-6 rounded-2xl border ${plan.highlight ? 'bg-white/10 border-white/15' : 'bg-bg-light border-gray-100'}`}>
+                  <span className="text-5xl font-bold tracking-tight tabular-nums">{plan.price}</span>
+                  <span className={`text-base ml-1 ${plan.highlight ? 'text-white/75' : 'text-text-soft'}`}>{plan.period}</span>
                 </div>
                 <ul className="space-y-4 mb-10 flex-grow">
                   {plan.features.map((f, j) => (
@@ -556,7 +689,8 @@ const HowItWorks = () => {
 
 const About = () => {
   const c1 = useCounter(20, 2000);
-  const c2 = useCounter(10000, 2000);
+  // Soma das três unidades: Aparecida, Catalão e Ipameri
+  const c2 = useCounter(170000, 2200);
   const c3 = useCounter(3, 2000);
 
   return (
@@ -566,10 +700,12 @@ const About = () => {
           <FadeIn>
             <div className="relative group">
               <div className="absolute -inset-4 bg-gradient-to-br from-primary/5 to-secondary/5 rounded-[3rem] transform -rotate-1 z-0 transition-transform group-hover:rotate-1 duration-700" />
-              <img 
-                src="/assets/family.png" 
-                alt="Família reunida com amor e carinho" 
-                className="relative z-10 w-full h-[500px] object-cover rounded-[3rem] shadow-volumetric" 
+              <SmartImage
+                name="assets/family"
+                alt="Família reunida, representando as famílias goianas acompanhadas pela Fênix Funerária"
+                sizes="(min-width: 1024px) 600px, 100vw"
+                className="relative z-10 w-full h-[500px] rounded-[3rem] shadow-volumetric"
+                imgClassName="w-full h-full object-cover"
               />
               <motion.div 
                 initial={{ opacity: 0, scale: 0.8 }}
@@ -602,7 +738,7 @@ const About = () => {
             <div className="grid grid-cols-3 gap-6 mb-10 p-8 bg-bg-light rounded-[2.5rem] shadow-inner shadow-gray-200/50">
               <div className="text-center" ref={c2.ref}>
                 <div className="font-serif text-3xl md:text-4xl text-primary font-bold">{c2.count.toLocaleString('pt-BR')}+</div>
-                <p className="text-xs text-text-soft font-bold mt-2 uppercase tracking-tighter">Famílias</p>
+                <p className="text-xs text-text-soft font-bold mt-2 uppercase tracking-tight leading-tight">Pessoas<br />atendidas</p>
               </div>
               <div className="text-center" ref={c3.ref}>
                 <div className="font-serif text-3xl md:text-4xl text-primary font-bold">{c3.count}</div>
@@ -633,11 +769,30 @@ const About = () => {
 
 /* ========== NOSSAS UNIDADES ========== */
 
-const UnitCard = ({ unit, delay }: { unit: any; delay: number; key?: React.Key }) => {
-  const [currentIdx, setCurrentIdx] = useState(0);
-  const images = unit.images || [unit.image];
+interface UnitPhone {
+  /** Ex.: "Plantão 24h" ou "Comercial" */
+  label: string;
+  /** Como aparece na tela */
+  display: string;
+  /** Formato E.164 para o link tel: */
+  tel: string;
+}
 
-  // Auto-scroll images if multiple
+interface Unit {
+  city: string;
+  label: string;
+  address: string;
+  cep: string;
+  phones: readonly UnitPhone[];
+  images: readonly ImageName[];
+  map: string;
+}
+
+const UnitCard = ({ unit, delay }: { unit: Unit; delay: number; key?: React.Key }) => {
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const images = unit.images;
+
+  // Alterna as fotos automaticamente quando a unidade tem mais de uma
   useEffect(() => {
     if (images.length <= 1) return;
     const interval = setInterval(() => {
@@ -667,16 +822,22 @@ const UnitCard = ({ unit, delay }: { unit: any; delay: number; key?: React.Key }
       >
         <div className="relative h-56 overflow-hidden">
           <AnimatePresence mode="wait">
-            <motion.img 
+            <motion.div
               key={currentIdx}
-              src={images[currentIdx]} 
-              alt={`Unidade ${unit.city} - Foto ${currentIdx + 1}`} 
               initial={{ opacity: 0, scale: 1.03 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.6 }}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 absolute inset-0" 
-            />
+              transition={{ duration: 0.6, ease: EASE_OUT }}
+              className="absolute inset-0"
+            >
+              <SmartImage
+                name={images[currentIdx]}
+                alt={`Unidade da Fênix Funerária em ${unit.city}, Goiás — foto ${currentIdx + 1} de ${images.length}`}
+                sizes="(min-width: 768px) 400px, 100vw"
+                className="w-full h-full"
+                imgClassName="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+              />
+            </motion.div>
           </AnimatePresence>
           <div className="absolute inset-0 bg-gradient-to-t from-primary/75 to-transparent pointer-events-none" />
           
@@ -685,81 +846,112 @@ const UnitCard = ({ unit, delay }: { unit: any; delay: number; key?: React.Key }
 
           {images.length > 1 && (
             <>
-              {/* Chevron Buttons */}
-              <button 
-                onClick={handlePrev} 
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 shadow-md backdrop-blur-sm"
-                aria-label="Foto anterior"
+              {/* Setas de navegação. Ficam visíveis no toque e no teclado —
+                  só aparecer no hover deixaria o carrossel inoperante no
+                  celular, que é de onde vem a maior parte do acesso. */}
+              <button
+                onClick={handlePrev}
+                className="absolute left-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/35 hover:bg-black/60 text-white flex items-center justify-center transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 shadow-md backdrop-blur-sm"
+                aria-label={`Ver foto anterior da unidade de ${unit.city}`}
               >
-                <ChevronLeft size={18} />
+                <ChevronLeft size={20} aria-hidden="true" />
               </button>
-              <button 
-                onClick={handleNext} 
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 shadow-md backdrop-blur-sm"
-                aria-label="Próxima foto"
+              <button
+                onClick={handleNext}
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/35 hover:bg-black/60 text-white flex items-center justify-center transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 shadow-md backdrop-blur-sm"
+                aria-label={`Ver próxima foto da unidade de ${unit.city}`}
               >
-                <ChevronRight size={18} />
+                <ChevronRight size={20} aria-hidden="true" />
               </button>
 
-              {/* Slider dots indicators */}
+              {/* Indicadores de posição */}
               <div className="absolute bottom-4 right-5 flex gap-1.5 pointer-events-none">
                 {images.map((_: any, idx: number) => (
-                  <div 
-                    key={idx} 
-                    className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${currentIdx === idx ? 'bg-gold-light w-3' : 'bg-white/50'}`} 
+                  <div
+                    key={idx}
+                    className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${currentIdx === idx ? 'bg-gold-light w-3' : 'bg-white/60'}`}
                   />
                 ))}
               </div>
             </>
           )}
         </div>
-        <div className="p-6 flex flex-col gap-3 flex-grow justify-between">
+        <div className="p-6 flex flex-col gap-4 flex-grow justify-between">
           <div className="space-y-3">
             <div className="flex items-start gap-3">
-              <MapPin size={18} className="text-primary shrink-0 mt-0.5" />
+              <MapPin size={18} className="text-primary shrink-0 mt-0.5" aria-hidden="true" />
               <p className="text-text-soft text-sm leading-relaxed">{unit.address}<br/>CEP: {unit.cep}</p>
             </div>
-            <div className="flex items-center gap-3">
-              <Phone size={18} className="text-primary shrink-0" />
-              <p className="text-text-soft text-sm">{unit.phone}</p>
-            </div>
+            {unit.phones.map((p) => (
+              <a
+                key={p.tel}
+                href={`tel:${p.tel}`}
+                className="flex items-center gap-3 min-h-[44px] -my-1 py-1 rounded-lg text-text-soft hover:text-primary transition-colors"
+              >
+                <Phone size={18} className="text-primary shrink-0" aria-hidden="true" />
+                <span className="text-sm leading-tight">
+                  <span className="block text-[0.65rem] font-black uppercase tracking-[0.14em] text-gold">{p.label}</span>
+                  <span className="tabular">{p.display}</span>
+                </span>
+              </a>
+            ))}
           </div>
+          <a
+            href={unit.map}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl border border-primary/15 bg-primary/5 text-primary text-sm font-bold hover:bg-primary hover:text-white transition-colors"
+          >
+            Como chegar
+            <ArrowRight size={16} aria-hidden="true" />
+          </a>
         </div>
       </motion.div>
     </FadeIn>
   );
 };
 
-const Units = () => {
-  const units = [
-    {
-      city: 'Aparecida de Goiânia',
-      label: 'Matriz',
-      address: 'Av. B, s/n - St. Araguaia',
-      cep: '74981-150',
-      phone: '(62) 3283-0202',
-      images: ['/aparecida.png', '/aparecida 2.png'],
-    },
-    {
-      city: 'Catalão',
-      label: 'Filial',
-      address: 'R. Margarida Silva, 48 - Elias Safatle',
-      cep: '75701-000',
-      phone: '(62) 3283-0202',
-      image: '/assets/catalao.jpeg',
-    },
-    {
-      city: 'Ipameri',
-      label: 'Filial',
-      address: 'R. Vitorino Benvinhati, 30 - Dom Vital',
-      cep: '75780-000',
-      phone: '(62) 3283-0202',
-      image: '/ipameri.png',
-    },
-  ];
+/* Unidades — fonte única para a seção "Nossas Unidades" e para o rodapé. */
+const UNITS: readonly Unit[] = [
+  {
+    city: 'Aparecida de Goiânia',
+    label: 'Matriz',
+    address: 'Av. B, s/n - St. Araguaia',
+    cep: '74981-150',
+    phones: [{ label: 'Plantão 24h', display: '(62) 3283-0202', tel: '+556232830202' }] as const,
+    images: ['unidades/aparecida-1', 'unidades/aparecida-2'] as const,
+    map: 'https://www.google.com/maps/search/?api=1&query=Av.+B,+Setor+Araguaia,+Aparecida+de+Goi%C3%A2nia+-+GO,+74981-150',
+  },
+  {
+    city: 'Catalão',
+    label: 'Filial',
+    address: 'R. Margarida Silva, 48 - Elias Safatle',
+    cep: '75701-000',
+    phones: [
+      { label: 'Plantão 24h', display: '(64) 99965-4683', tel: '+5564999654683' },
+      { label: 'Comercial', display: '(64) 99224-3622', tel: '+5564992243622' },
+    ] as const,
+    images: ['unidades/catalao'] as const,
+    map: 'https://www.google.com/maps/search/?api=1&query=R.+Margarida+Silva,+48,+Elias+Safatle,+Catal%C3%A3o+-+GO,+75701-000',
+  },
+  {
+    city: 'Ipameri',
+    label: 'Filial',
+    address: 'R. Vitorino Benvinhati, 30 - Dom Vital',
+    cep: '75780-000',
+    phones: [
+      { label: 'Plantão 24h', display: '(64) 99283-9592', tel: '+5564992839592' },
+      { label: 'Fixo', display: '(64) 3491-3702', tel: '+556434913702' },
+      { label: 'Administrativo', display: '(62) 99828-5678', tel: '+5562998285678' },
+    ] as const,
+    images: ['unidades/ipameri'] as const,
+    map: 'https://www.google.com/maps/search/?api=1&query=R.+Vitorino+Benvinhati,+30,+Dom+Vital,+Ipameri+-+GO,+75780-000',
+  },
+];
 
+const Units = () => {
   return (
-    <section className="py-12 md:py-24 bg-bg-light overflow-hidden">
+    <section id="units" className="py-12 md:py-24 bg-bg-light overflow-hidden">
       <div className="max-w-7xl mx-auto px-5 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-16">
           <FadeIn>
@@ -769,7 +961,7 @@ const Units = () => {
           </FadeIn>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {units.map((u, i) => (
+          {UNITS.map((u, i) => (
             <UnitCard key={i} unit={u} delay={i * 0.12} />
           ))}
         </div>
@@ -814,31 +1006,54 @@ const Testimonials = () => {
                 <div className="flex gap-1 text-gold mb-5">
                   {[...Array(5)].map((_, i) => <Star key={i} size={16} fill="currentColor" />)}
                 </div>
-                <p className="text-text-main text-lg md:text-xl italic leading-relaxed mb-8 font-light">"{testimonials[current].text}"</p>
+                {/* blockquote + cite: é a marcação correta para depoimento e
+                    ajuda o buscador a entender o texto como citação, não como
+                    conteúdo próprio da página. */}
+                <blockquote className="text-text-main text-lg md:text-xl italic leading-relaxed mb-8 font-light text-pretty">
+                  “{testimonials[current].text}”
+                </blockquote>
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm">
-                    {testimonials[current].author.split(' ').map(n => n[0]).join('')}
+                  <div aria-hidden="true" className="w-11 h-11 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm">
+                    {testimonials[current].author.split(' ').map(n => n[0]).slice(0, 2).join('')}
                   </div>
-                  <div>
-                    <h4 className="font-bold text-text-main text-sm">{testimonials[current].author}</h4>
-                    <span className="text-text-soft text-xs">{testimonials[current].city}</span>
-                  </div>
+                  <cite className="not-italic">
+                    <span className="block font-bold text-text-main text-sm">{testimonials[current].author}</span>
+                    <span className="block text-text-soft text-xs">{testimonials[current].city}</span>
+                  </cite>
                 </div>
               </motion.div>
             </AnimatePresence>
           </div>
 
-          <div className="flex items-center justify-center gap-3 mt-6">
-            <button onClick={() => setCurrent(c => (c - 1 + testimonials.length) % testimonials.length)} className="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center text-text-soft hover:text-primary hover:border-primary transition-colors" aria-label="Anterior">
-              <ChevronLeft size={18} />
+          <div className="flex items-center justify-center gap-2 mt-6">
+            <button
+              onClick={() => setCurrent(c => (c - 1 + testimonials.length) % testimonials.length)}
+              className="w-11 h-11 rounded-full border border-gray-200 flex items-center justify-center text-text-soft hover:text-primary hover:border-primary transition-colors"
+              aria-label="Ver depoimento anterior"
+            >
+              <ChevronLeft size={18} aria-hidden="true" />
             </button>
-            <div className="flex gap-2">
+            <div className="flex">
               {testimonials.map((_, i) => (
-                <button key={i} onClick={() => setCurrent(i)} className={`w-2.5 h-2.5 rounded-full transition-all ${i === current ? 'bg-primary w-7' : 'bg-gray-300 hover:bg-gray-400'}`} aria-label={`Depoimento ${i + 1}`} />
+                /* O ponto é pequeno por design, mas o botão que o contém tem
+                   44px — o alvo de toque não pode ter o tamanho do desenho. */
+                <button
+                  key={i}
+                  onClick={() => setCurrent(i)}
+                  className="w-11 h-11 flex items-center justify-center group"
+                  aria-label={`Ver depoimento ${i + 1} de ${testimonials.length}`}
+                  aria-current={i === current ? 'true' : undefined}
+                >
+                  <span className={`h-2.5 rounded-full transition-all duration-300 ${i === current ? 'bg-primary w-7' : 'bg-gray-300 w-2.5 group-hover:bg-gray-400'}`} />
+                </button>
               ))}
             </div>
-            <button onClick={() => setCurrent(c => (c + 1) % testimonials.length)} className="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center text-text-soft hover:text-primary hover:border-primary transition-colors" aria-label="Próximo">
-              <ChevronRight size={18} />
+            <button
+              onClick={() => setCurrent(c => (c + 1) % testimonials.length)}
+              className="w-11 h-11 rounded-full border border-gray-200 flex items-center justify-center text-text-soft hover:text-primary hover:border-primary transition-colors"
+              aria-label="Ver próximo depoimento"
+            >
+              <ChevronRight size={18} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -866,65 +1081,65 @@ const Coverage = () => {
   const innerRef = React.useRef<HTMLDivElement>(null);
   const rotationY = React.useRef(0);
   const isDragging = React.useRef(false);
+  const isManual = React.useRef(false);
   const dragStartX = React.useRef(0);
   const baseRotation = React.useRef(0);
 
-  React.useEffect(() => {
-    // Sem rotação automática para quem prefere menos movimento (arraste/botões continuam funcionando)
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  /* A rotação contínua é uma animação CSS (ver .services-3d-inner em index.css).
+     Antes ela era um loop de requestAnimationFrame que reescrevia o transform a
+     cada quadro — 60 execuções de JavaScript por segundo, no mesmo thread que
+     responde aos cliques do usuário. Em CSS o compositor cuida disso na GPU e o
+     thread principal fica livre.
 
-    let animationFrameId: number;
+     O JavaScript só assume o transform quando o usuário toma o controle
+     (arraste ou setas); a partir daí a classe --manual desliga a animação. */
+  const SPIN_DURATION_MS = 40000;
 
-    const animate = () => {
-      if (!isDragging.current) {
-        rotationY.current = (rotationY.current + 0.15) % 360;
-        if (innerRef.current) {
-          innerRef.current.style.transform = `perspective(1000px) rotateX(-4deg) rotateY(${rotationY.current}deg)`;
-        }
-      }
-      animationFrameId = requestAnimationFrame(animate);
-    };
-
-    animationFrameId = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(animationFrameId);
-  }, []);
-
-  const handleMouseDown = (e: React.MouseEvent) => {
-    isDragging.current = true;
-    dragStartX.current = e.clientX;
-    baseRotation.current = rotationY.current;
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging.current) return;
-    const deltaX = e.clientX - dragStartX.current;
-    rotationY.current = baseRotation.current + deltaX * 0.45;
+  const applyTransform = () => {
     if (innerRef.current) {
       innerRef.current.style.transform = `perspective(1000px) rotateX(-4deg) rotateY(${rotationY.current}deg)`;
     }
   };
 
-  const handleMouseUpOrLeave = () => {
-    isDragging.current = false;
+  /* Ângulo atual da animação CSS, lido pela Web Animations API. Pegar o valor
+     daqui — e não do transform computado — evita forçar um recálculo de layout
+     e dispensa desmontar a matriz 3D para achar o rotateY. */
+  const currentCssAngle = () => {
+    const anim = innerRef.current?.getAnimations?.()[0];
+    const time = anim?.currentTime;
+    if (time == null) return rotationY.current;
+    return ((Number(time) % SPIN_DURATION_MS) / SPIN_DURATION_MS) * 360;
   };
 
-  const handleTouchStart = (e: React.TouchEvent) => {
+  const takeManualControl = () => {
+    if (isManual.current) return;
+    rotationY.current = currentCssAngle();
+    isManual.current = true;
+    innerRef.current?.classList.add('services-3d-inner--manual');
+    applyTransform();
+  };
+
+  const startDrag = (clientX: number) => {
+    takeManualControl();
     isDragging.current = true;
-    dragStartX.current = e.touches[0].clientX;
+    dragStartX.current = clientX;
     baseRotation.current = rotationY.current;
   };
 
-  const handleTouchMove = (e: React.TouchEvent) => {
+  const moveDrag = (clientX: number) => {
     if (!isDragging.current) return;
-    const deltaX = e.touches[0].clientX - dragStartX.current;
-    rotationY.current = baseRotation.current + deltaX * 0.45;
-    if (innerRef.current) {
-      innerRef.current.style.transform = `perspective(1000px) rotateX(-4deg) rotateY(${rotationY.current}deg)`;
-    }
+    rotationY.current = baseRotation.current + (clientX - dragStartX.current) * 0.45;
+    applyTransform();
   };
 
-  const handleTouchEnd = () => {
+  const endDrag = () => {
     isDragging.current = false;
+  };
+
+  const step = (direction: 1 | -1) => {
+    takeManualControl();
+    rotationY.current += direction * (360 / items.length);
+    applyTransform();
   };
 
   return (
@@ -932,29 +1147,29 @@ const Coverage = () => {
       <div className="max-w-7xl mx-auto px-5 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-14">
           <FadeIn>
-            <SectionLabel>Coberturas</SectionLabel>
+            <SectionLabel tone="dark">Coberturas</SectionLabel>
             <SectionTitle className="text-white">Serviços Inclusos nos Planos</SectionTitle>
-            <p className="text-slate-300">Todos os nossos planos incluem uma gama completa de serviços para que você não precise se preocupar com nada.</p>
+            <p className="text-slate-200">Todos os nossos planos incluem uma gama completa de serviços para que você não precise se preocupar com nada.</p>
           </FadeIn>
         </div>
         
-        <div 
+        <div
           className="services-3d-wrapper cursor-grab active:cursor-grabbing relative"
-          onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
-          onMouseUp={handleMouseUpOrLeave}
-          onMouseLeave={handleMouseUpOrLeave}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
+          onMouseDown={(e) => startDrag(e.clientX)}
+          onMouseMove={(e) => moveDrag(e.clientX)}
+          onMouseUp={endDrag}
+          onMouseLeave={endDrag}
+          onTouchStart={(e) => startDrag(e.touches[0].clientX)}
+          onTouchMove={(e) => moveDrag(e.touches[0].clientX)}
+          onTouchEnd={endDrag}
         >
-          <div 
+          {/* O transform inicial fica por conta do CSS: definir aqui via style
+              inline atrapalharia a troca entre animação e controle manual. */}
+          <div
             ref={innerRef}
-            className="services-3d-inner" 
-            style={{ 
-              '--quantity': 10,
-              transform: `perspective(1000px) rotateX(-4deg) rotateY(0deg)`
-            } as React.CSSProperties}
+            className="services-3d-inner"
+            aria-hidden="true"
+            style={{ '--quantity': items.length } as React.CSSProperties}
           >
             {items.map((item, index) => (
               <div
@@ -985,37 +1200,121 @@ const Coverage = () => {
             ))}
           </div>
 
-          {/* Manual navigation controls */}
+          {/* Controles manuais */}
           <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-between px-2 sm:px-6 z-30 pointer-events-none">
-            <button 
+            <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                rotationY.current = rotationY.current - (360 / 10);
-                if (innerRef.current) {
-                  innerRef.current.style.transform = `perspective(1000px) rotateX(-4deg) rotateY(${rotationY.current}deg)`;
-                }
-              }} 
-              className="w-11 h-11 rounded-full bg-[#1B4F8A]/80 hover:bg-[#1B4F8A] text-white flex items-center justify-center pointer-events-auto shadow-lg cursor-pointer transition-all hover:scale-105"
-              aria-label="Anterior"
+              onClick={(e) => { e.stopPropagation(); step(-1); }}
+              className="w-11 h-11 rounded-full bg-primary/85 hover:bg-primary text-white flex items-center justify-center pointer-events-auto shadow-lg cursor-pointer transition-all hover:scale-105"
+              aria-label="Ver cobertura anterior"
             >
-              <ChevronLeft size={24} />
+              <ChevronLeft size={24} aria-hidden="true" />
             </button>
-            <button 
+            <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                rotationY.current = rotationY.current + (360 / 10);
-                if (innerRef.current) {
-                  innerRef.current.style.transform = `perspective(1000px) rotateX(-4deg) rotateY(${rotationY.current}deg)`;
-                }
-              }} 
-              className="w-11 h-11 rounded-full bg-[#1B4F8A]/80 hover:bg-[#1B4F8A] text-white flex items-center justify-center pointer-events-auto shadow-lg cursor-pointer transition-all hover:scale-105"
-              aria-label="Próximo"
+              onClick={(e) => { e.stopPropagation(); step(1); }}
+              className="w-11 h-11 rounded-full bg-primary/85 hover:bg-primary text-white flex items-center justify-center pointer-events-auto shadow-lg cursor-pointer transition-all hover:scale-105"
+              aria-label="Ver próxima cobertura"
             >
-              <ChevronRight size={24} />
+              <ChevronRight size={24} aria-hidden="true" />
             </button>
           </div>
+        </div>
+
+        {/* O carrossel 3D é decorativo e ilegível para leitores de tela; a mesma
+            lista aparece aqui em texto, visível para todos e indexável. */}
+        <ul className="mt-10 flex flex-wrap justify-center gap-x-3 gap-y-2 max-w-4xl mx-auto">
+          {items.map((item) => (
+            <li
+              key={item.name}
+              className="px-4 py-2 rounded-full border border-white/15 bg-white/5 text-slate-200 text-xs sm:text-sm"
+            >
+              {item.name}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+};
+
+/* ========== PERGUNTAS FREQUENTES ========== */
+
+/* As mesmas perguntas existem como FAQPage (JSON-LD) no index.html, para que o
+   buscador as leia sem depender do JavaScript. Ao editar um texto em src/faq.ts,
+   atualize também aquele bloco. */
+const FaqSection = () => {
+  // A primeira pergunta já nasce aberta: mostra de cara que há resposta ali,
+  // em vez de uma lista de títulos fechados que parece um índice vazio.
+  const [open, setOpen] = useState<number | null>(0);
+
+  return (
+    <section id="faq" className="py-12 md:py-24 bg-white">
+      <div className="max-w-7xl mx-auto px-5 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,22rem)_1fr] gap-10 lg:gap-16 items-start">
+
+          <FadeIn className="lg:sticky lg:top-32">
+            <SectionLabel>Dúvidas Frequentes</SectionLabel>
+            <SectionTitle>Perguntas que as famílias mais nos fazem</SectionTitle>
+            <p className="text-text-soft leading-relaxed mb-8 text-pretty">
+              Reunimos aqui, em linguagem direta, o que costuma pesar na decisão de contratar um plano funerário. Se a sua dúvida não estiver na lista, fale com a gente — atendemos a qualquer hora.
+            </p>
+            <a
+              href={`tel:${PHONE_E164}`}
+              className="inline-flex items-center gap-3 min-h-[44px] px-5 rounded-2xl bg-primary text-white font-bold shadow-lg shadow-primary/20 hover:bg-primary-dark transition-colors"
+            >
+              <Phone size={18} aria-hidden="true" />
+              <span className="tabular">{PHONE}</span>
+            </a>
+          </FadeIn>
+
+          <FadeIn delay={0.1}>
+            <dl className="divide-y divide-gray-100 border-y border-gray-100">
+              {FAQ.map((item, i) => {
+                const isOpen = open === i;
+                return (
+                  <div key={item.question}>
+                    <dt>
+                      <button
+                        type="button"
+                        onClick={() => setOpen(isOpen ? null : i)}
+                        aria-expanded={isOpen}
+                        aria-controls={`faq-resposta-${i}`}
+                        className="w-full flex items-start justify-between gap-6 text-left py-5 min-h-[44px] group"
+                      >
+                        <span className={`font-serif text-lg md:text-xl leading-snug transition-colors ${isOpen ? 'text-primary' : 'text-text-main group-hover:text-primary'}`}>
+                          {item.question}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className={`shrink-0 mt-1 w-8 h-8 rounded-full border flex items-center justify-center transition-all duration-300 ${isOpen ? 'bg-primary border-primary text-white rotate-45' : 'border-gray-200 text-primary group-hover:border-primary'}`}
+                        >
+                          <Plus size={16} />
+                        </span>
+                      </button>
+                    </dt>
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.dd
+                          id={`faq-resposta-${i}`}
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.35, ease: EASE_OUT }}
+                          className="overflow-hidden"
+                        >
+                          <p className="pb-6 pr-12 text-text-soft leading-relaxed text-pretty">
+                            {item.answer}
+                          </p>
+                        </motion.dd>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </dl>
+          </FadeIn>
+
         </div>
       </div>
     </section>
@@ -1044,7 +1343,7 @@ const Contact = () => {
 
   const handleSend = () => {
     if (!formData.name.trim() || !formData.phone.trim()) {
-      setError('Por favor, preencha o Nome e o WhatsApp/Telefone.');
+      setError('Precisamos do seu nome e de um telefone para retornar o contato.');
       return;
     }
     setError('');
@@ -1077,21 +1376,21 @@ const Contact = () => {
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0"><Phone size={22} /></div>
                 <div>
-                  <h4 className="font-bold text-text-main mb-1">Plantão 24h</h4>
-                  <p className="text-text-soft">(62) 3283-0202</p>
+                  <h3 className="font-bold text-text-main mb-1 text-base">Plantão 24h</h3>
+                  <a href={`tel:${PHONE_E164}`} className="text-text-soft hover:text-primary transition-colors tabular">{PHONE}</a>
                 </div>
               </div>
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0"><MapPin size={22} /></div>
                 <div>
-                  <h4 className="font-bold text-text-main mb-1">Endereço</h4>
+                  <h3 className="font-bold text-text-main mb-1 text-base">Endereço</h3>
                   <p className="text-text-soft">Av. B, s/n - St. Araguaia<br />Aparecida de Goiânia - GO, 74981-150</p>
                 </div>
               </div>
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0"><Clock size={22} /></div>
                 <div>
-                  <h4 className="font-bold text-text-main mb-1">Horário</h4>
+                  <h3 className="font-bold text-text-main mb-1 text-base">Horário</h3>
                   <p className="text-text-soft">Atendimento 24 horas<br />Todos os dias, inclusive feriados</p>
                 </div>
               </div>
@@ -1111,7 +1410,7 @@ const Contact = () => {
           </FadeIn>
 
           <FadeIn delay={0.15}>
-            <form className="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm">
+            <form noValidate onSubmit={(e) => { e.preventDefault(); handleSend(); }} className="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm">
               <h3 className="text-2xl font-serif text-text-main mb-1">Solicite sua Proposta</h3>
               <p className="text-text-soft text-sm mb-6">Preencha o formulário e entraremos em contato.</p>
 
@@ -1119,11 +1418,16 @@ const Contact = () => {
                 <div>
                   <label htmlFor="name" className="block text-sm font-bold text-text-main mb-1">Nome completo</label>
                   <input 
-                    type="text" 
-                    id="name" 
+                    type="text"
+                    id="name"
                     value={formData.name}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 form-input bg-white" 
+                    required
+                    aria-required="true"
+                    aria-invalid={error && !formData.name.trim() ? 'true' : undefined}
+                    aria-describedby={error ? 'form-erro' : undefined}
+                    autoComplete="name"
+                    className="w-full min-h-[48px] px-4 py-3 rounded-xl border border-gray-200 form-input bg-white"
                     placeholder="Seu nome" 
                   />
                 </div>
@@ -1131,11 +1435,16 @@ const Contact = () => {
                   <div>
                     <label htmlFor="phone" className="block text-sm font-bold text-text-main mb-1">Telefone / WhatsApp</label>
                     <input 
-                      type="tel" 
-                      id="phone" 
+                      type="tel"
+                      id="phone"
                       value={formData.phone}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 form-input bg-white" 
+                      required
+                      aria-required="true"
+                      aria-invalid={error && !formData.phone.trim() ? 'true' : undefined}
+                      aria-describedby={error ? 'form-erro' : undefined}
+                      autoComplete="tel"
+                      className="w-full min-h-[48px] px-4 py-3 rounded-xl border border-gray-200 form-input bg-white"
                       placeholder="(00) 00000-0000" 
                     />
                   </div>
@@ -1143,10 +1452,11 @@ const Contact = () => {
                     <label htmlFor="email" className="block text-sm font-bold text-text-main mb-1">E-mail</label>
                     <input 
                       type="email" 
-                      id="email" 
+                      id="email"
+                      autoComplete="email" 
                       value={formData.email}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 form-input bg-white" 
+                      className="w-full min-h-[48px] px-4 py-3 rounded-xl border border-gray-200 form-input bg-white" 
                       placeholder="seu@email.com" 
                     />
                   </div>
@@ -1156,10 +1466,11 @@ const Contact = () => {
                     <label htmlFor="city" className="block text-sm font-bold text-text-main mb-1">Cidade</label>
                     <input 
                       type="text" 
-                      id="city" 
+                      id="city"
+                      autoComplete="address-level2" 
                       value={formData.city}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 form-input bg-white" 
+                      className="w-full min-h-[48px] px-4 py-3 rounded-xl border border-gray-200 form-input bg-white" 
                       placeholder="Sua cidade" 
                     />
                   </div>
@@ -1170,7 +1481,7 @@ const Contact = () => {
                       id="dependents" 
                       value={formData.dependents}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 form-input bg-white" 
+                      className="w-full min-h-[48px] px-4 py-3 rounded-xl border border-gray-200 form-input bg-white" 
                       placeholder="0" 
                       min="0" 
                     />
@@ -1188,12 +1499,11 @@ const Contact = () => {
                   />
                 </div>
                 {error && (
-                  <p className="text-red-500 text-xs font-semibold mt-1">{error}</p>
+                  <p id="form-erro" role="alert" className="text-red-600 text-sm font-semibold mt-1">{error}</p>
                 )}
-                <button 
-                  type="button" 
-                  onClick={handleSend}
-                  className="w-full py-4 rounded-xl bg-primary text-white font-bold hover:bg-primary-dark transition-colors btn-shimmer flex items-center justify-center gap-2 mt-1 cursor-pointer animate-pulse-subtle"
+                <button
+                  type="submit"
+                  className="w-full min-h-[52px] py-4 rounded-xl bg-primary text-white font-bold hover:bg-primary-dark transition-colors btn-shimmer flex items-center justify-center gap-2 mt-1 cursor-pointer"
                 >
                   <Send size={18} /> Quero Receber Minha Proposta
                 </button>
@@ -1214,15 +1524,8 @@ const Contact = () => {
 
 /* ========== FOOTER ========== */
 
-const Footer = ({ navigateTo }: { navigateTo: (path: string, view: any) => void }) => {
-  const links = [
-    { name: 'Início', href: '#home' },
-    { name: 'Planos', href: '#plans' },
-    { name: 'Sobre Nós', href: '#about' },
-    { name: 'Coberturas', href: '#coverage' },
-    { name: 'Depoimentos', href: '#testimonials' },
-    { name: 'Contato', href: '#contact' },
-  ];
+const Footer = ({ navigateTo }: { navigateTo: (path: string, view: ViewKey) => void }) => {
+  const links = [{ name: 'Início', href: '#home' }, ...NAV_LINKS, { name: 'Depoimentos', href: '#testimonials' }];
 
   const goToInscricao = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -1230,15 +1533,16 @@ const Footer = ({ navigateTo }: { navigateTo: (path: string, view: any) => void 
   };
 
   return (
-    <footer className="bg-footer text-white/70 pt-16 pb-8">
+    <footer className="bg-footer text-footer-body pt-16 pb-8">
       <div className="max-w-7xl mx-auto px-5 lg:px-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
           <div className="sm:col-span-2 lg:col-span-1">
-            <div className="mb-6">
+            <div className="mb-5">
               <span className="font-serif font-bold text-3xl text-white">Fênix</span>
-              <span className="block text-[0.6rem] font-bold tracking-[0.2em] uppercase text-white/60 mt-1">Funerária</span>
+              <span className="block text-[0.6rem] font-bold tracking-[0.2em] uppercase text-footer-muted mt-1">Funerária</span>
             </div>
-            <p className="text-white/50 leading-relaxed mb-6 pr-4">
+            <p className="font-serif italic text-gold-light mb-5">“Sua amiga certa nas horas incertas”</p>
+            <p className="text-footer-body leading-relaxed mb-6 pr-4">
               Oferecendo dignidade, respeito e serenidade nos momentos mais delicados da vida por mais de 20 anos. Nossa missão é cuidar com humanidade.
             </p>
             <div className="flex gap-4 mb-6">
@@ -1250,24 +1554,24 @@ const Footer = ({ navigateTo }: { navigateTo: (path: string, view: any) => void 
               </a>
             </div>
             <div className="p-4 bg-white/5 rounded-2xl border border-white/10 inline-block">
-              <p className="text-[10px] text-white/40 uppercase tracking-[0.2em] font-bold mb-1">Autorização Ministério da Justiça</p>
+              <p className="text-[11px] text-footer-muted uppercase tracking-[0.2em] font-bold mb-1">Autorização Ministério da Justiça</p>
               <p className="text-sm font-serif text-gold-light">Certificado N° 07/001/98</p>
             </div>
           </div>
 
           <div>
-            <h4 className="text-white font-bold mb-6 text-sm uppercase tracking-wider">Links Rápidos</h4>
+            <h3 className="text-white font-bold mb-6 text-sm uppercase tracking-wider">Links Rápidos</h3>
             <ul className="space-y-3 text-sm">
               {links.map(l => (
                 <li key={l.name}>
-                  <a href={l.href} className="hover:text-gold-light transition-colors flex items-center gap-2 group">
+                  <a href={l.href} className="hover:text-gold-light transition-colors flex items-center gap-2 group py-1.5">
                     <div className="w-1.5 h-1.5 rounded-full bg-white/10 group-hover:bg-gold-light transition-colors" />
                     {l.name}
                   </a>
                 </li>
               ))}
               <li>
-                <a href="/inscricao" onClick={goToInscricao} className="hover:text-gold-light transition-colors flex items-center gap-2 group">
+                <a href="/inscricao" onClick={goToInscricao} className="hover:text-gold-light transition-colors flex items-center gap-2 group py-1.5">
                   <div className="w-1.5 h-1.5 rounded-full bg-secondary group-hover:bg-gold-light transition-colors" />
                   Inscrição Digital
                 </a>
@@ -1276,10 +1580,10 @@ const Footer = ({ navigateTo }: { navigateTo: (path: string, view: any) => void 
           </div>
 
           <div>
-            <h4 className="text-white font-bold mb-6 text-sm uppercase tracking-wider">Nossos Serviços</h4>
+            <h3 className="text-white font-bold mb-6 text-sm uppercase tracking-wider">Nossos Serviços</h3>
             <ul className="space-y-3 text-sm">
               {['Assistência 24h', 'Planos Familiares', 'Translado por cobertura', 'Tanatopraxia (Ônix)', 'Ornamentação', 'Clínicas e Dentistas Conveniados'].map(s => (
-                <li key={s} className="flex items-center gap-2">
+                <li key={s} className="flex items-center gap-2 py-1">
                   <div className="w-1 h-1 rounded-full bg-white/20" />
                   {s}
                 </li>
@@ -1288,33 +1592,33 @@ const Footer = ({ navigateTo }: { navigateTo: (path: string, view: any) => void 
           </div>
 
           <div>
-            <h4 className="text-white font-bold mb-6 text-sm uppercase tracking-wider">Nossas Unidades</h4>
+            <h3 className="text-white font-bold mb-6 text-sm uppercase tracking-wider">Nossas Unidades</h3>
+            {/* Cada unidade com o seu próprio plantão: no rodapé de uma
+                funerária, o telefone certo tem de estar ao lado do endereço
+                certo — um número único para três cidades atrasa o socorro. */}
             <div className="space-y-5 text-sm">
-              <div className="flex items-start gap-3">
-                <MapPin size={16} className="text-gold-light shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-white font-bold text-xs mb-0.5">Aparecida de Goiânia (Matriz)</p>
-                  <p>Av. B, s/n - St. Araguaia</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <MapPin size={16} className="text-gold-light shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-white font-bold text-xs mb-0.5">Catalão</p>
-                  <p>R. Margarida Silva, 48</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <MapPin size={16} className="text-gold-light shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-white font-bold text-xs mb-0.5">Ipameri</p>
-                  <p>R. Vitorino Benvinhati, 30</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 pt-2 border-t border-white/10">
-                <Phone size={16} className="text-gold-light shrink-0" />
-                <p>(62) 3283-0202</p>
-              </div>
+              {UNITS.map((u) => {
+                const plantao = u.phones[0];
+                return (
+                  <div key={u.city} className="flex items-start gap-3">
+                    <MapPin size={16} className="text-gold-light shrink-0 mt-0.5" aria-hidden="true" />
+                    <div>
+                      <p className="text-white font-bold text-xs mb-0.5">
+                        {u.city}{u.label === 'Matriz' ? ' (Matriz)' : ''}
+                      </p>
+                      <p>{u.address}</p>
+                      <a
+                        href={`tel:${plantao.tel}`}
+                        className="inline-flex items-center gap-1.5 mt-1 py-1 text-gold-light hover:text-white transition-colors"
+                      >
+                        <Phone size={13} className="shrink-0" aria-hidden="true" />
+                        <span className="tabular">{plantao.display}</span>
+                        <span className="text-footer-muted text-[0.7rem]">· {plantao.label.toLowerCase()}</span>
+                      </a>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -1322,9 +1626,9 @@ const Footer = ({ navigateTo }: { navigateTo: (path: string, view: any) => void 
         <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4 text-xs">
           <p>© {new Date().getFullYear()} Fênix Funerária LTDA. Todos os direitos reservados.</p>
           <div className="flex gap-6 flex-wrap justify-center md:justify-end">
-            <a href="/privacidad" onClick={(e) => { e.preventDefault(); navigateTo('/privacidad', 'privacy'); }} className="hover:text-white transition-colors">Privacidade</a>
-            <a href="/terms" onClick={(e) => { e.preventDefault(); navigateTo('/terms', 'terms'); }} className="hover:text-white transition-colors">Termos</a>
-            <a href="/exclusao" onClick={(e) => { e.preventDefault(); navigateTo('/exclusao', 'deletion'); }} className="hover:text-white transition-colors">Exclusão de Dados</a>
+            <a href="/privacidad" onClick={(e) => { e.preventDefault(); navigateTo('/privacidad', 'privacy'); }} className="hover:text-white transition-colors py-2">Privacidade</a>
+            <a href="/terms" onClick={(e) => { e.preventDefault(); navigateTo('/terms', 'terms'); }} className="hover:text-white transition-colors py-2">Termos</a>
+            <a href="/exclusao" onClick={(e) => { e.preventDefault(); navigateTo('/exclusao', 'deletion'); }} className="hover:text-white transition-colors py-2">Exclusão de Dados</a>
           </div>
         </div>
       </div>
@@ -1345,13 +1649,13 @@ const IntroOverlay = ({ onFinish }: { onFinish: () => void }) => {
       onFinish();
       return;
     }
-    // Phase 1: Show logo for 1.5s
-    const t1 = setTimeout(() => setPhase('open'), 1500);
-    // Phase 2: Clouds open animation runs for 1.2s, then remove
+    // Fase 1: logo em cena
+    const t1 = setTimeout(() => setPhase('open'), 800);
+    // Fase 2: as nuvens abrem e o overlay sai de cena
     const t2 = setTimeout(() => {
       setPhase('done');
       onFinish();
-    }, 2800);
+    }, 1600);
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [onFinish, reduceMotion]);
 
@@ -1371,7 +1675,7 @@ const IntroOverlay = ({ onFinish }: { onFinish: () => void }) => {
       <motion.div
         className="intro-cloud intro-cloud--top"
         animate={phase === 'open' ? { y: '-100%' } : { y: 0 }}
-        transition={{ duration: 1.2, ease: [0.76, 0, 0.24, 1] }}
+        transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
       >
         <div className="intro-particles">
           {particles.slice(0, 7).map((p, i) => (
@@ -1384,7 +1688,7 @@ const IntroOverlay = ({ onFinish }: { onFinish: () => void }) => {
       <motion.div
         className="intro-cloud intro-cloud--bottom"
         animate={phase === 'open' ? { y: '100%' } : { y: 0 }}
-        transition={{ duration: 1.2, ease: [0.76, 0, 0.24, 1] }}
+        transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
       >
         <div className="intro-particles">
           {particles.slice(7).map((p, i) => (
@@ -1408,7 +1712,15 @@ const IntroOverlay = ({ onFinish }: { onFinish: () => void }) => {
             : { duration: 0.6, ease: 'easeIn' }
         }
       >
-        <img src="/logo.png" alt="Fênix Logo" className="w-32 h-32 md:w-36 md:h-36 mx-auto mb-4 object-contain drop-shadow-[0_0_15px_rgba(255,255,255,0.2)] animate-pulse" />
+        <img
+          src="/logo-280.png"
+          srcSet="/logo-280.png 280w, /logo.png 560w"
+          sizes="144px"
+          width={560}
+          height={560}
+          alt=""
+          className="w-28 md:w-32 h-auto mx-auto mb-5 object-contain drop-shadow-[0_0_24px_rgba(255,255,255,0.35)]"
+        />
         <div className="intro-logo__name">Fênix</div>
         <div className="intro-logo__sub">Funerária</div>
         <span className="intro-logo__line" />
@@ -1419,13 +1731,45 @@ const IntroOverlay = ({ onFinish }: { onFinish: () => void }) => {
 
 /* ========== APP ========== */
 
+/* A abertura com as nuvens é uma assinatura da marca, mas quem já a viu nesta
+   sessão está voltando para resolver algo — e aí ela só atrasa. Roda uma vez
+   por sessão do navegador. */
+const INTRO_KEY = 'fenix:intro-visto';
+
+function introJaExibida() {
+  try {
+    return sessionStorage.getItem(INTRO_KEY) === '1';
+  } catch {
+    // Navegação anônima com storage bloqueado: exibe a abertura normalmente.
+    return false;
+  }
+}
+
+/* Enquanto o pedaço da rota secundária chega, mantemos a marca em cena em vez
+   de um flash branco. */
+const RouteFallback = () => (
+  <div className="min-h-screen flex items-center justify-center bg-bg-light">
+    <div className="flex flex-col items-center gap-4" role="status" aria-live="polite">
+      <span className="w-10 h-10 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
+      <span className="text-text-soft text-sm">Carregando…</span>
+    </div>
+  </div>
+);
+
 export default function App() {
-  const [introFinished, setIntroFinished] = useState(false);
-  const [view, setView] = useState<'home' | 'privacy' | 'terms' | 'deletion' | 'registration'>('home');
+  const [introFinished, setIntroFinished] = useState(introJaExibida);
+  const [view, setView] = useState<ViewKey>('home');
 
-  const handleIntroFinish = useCallback(() => setIntroFinished(true), []);
+  const handleIntroFinish = useCallback(() => {
+    setIntroFinished(true);
+    try {
+      sessionStorage.setItem(INTRO_KEY, '1');
+    } catch {
+      /* storage indisponível: sem persistência, a abertura roda de novo */
+    }
+  }, []);
 
-  // Custom Router logic for clean URLs (e.g. /privacidad)
+  // Roteador próprio para URLs limpas (ex.: /privacidad)
   useEffect(() => {
     const handleLocation = () => {
       const path = window.location.pathname;
@@ -1434,15 +1778,34 @@ export default function App() {
       else if (path === '/deletion' || path === '/exclusao' || path === '/eliminacao' || path === '/exclusao-conta' || path === '/eliminacao-conta') setView('deletion');
       else if (path === '/inscricao') setView('registration');
       else setView('home');
-      window.scrollTo(0, 0);
+
+      // Só sobe ao topo quando não há âncora. Sem esta checagem, um link direto
+      // para /#plans (ou os atalhos /planos, /contato, /duvidas) abriria a
+      // página e imediatamente rolaria de volta ao início.
+      if (!window.location.hash) window.scrollTo(0, 0);
     };
 
     handleLocation();
+
+    // No primeiro carregamento o navegador tenta pular para a âncora antes de o
+    // React montar as seções — o alvo ainda não existe e o salto não acontece.
+    // Repetimos a rolagem depois da montagem.
+    const hash = window.location.hash;
+    if (hash) {
+      requestAnimationFrame(() => {
+        document.querySelector(hash)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+      });
+    }
+
     window.addEventListener('popstate', handleLocation);
     return () => window.removeEventListener('popstate', handleLocation);
   }, []);
 
-  const navigateTo = (path: string, newView: 'home' | 'privacy' | 'terms' | 'deletion' | 'registration') => {
+  // Título, descrição e canonical seguem a rota: sem isso o Google veria a
+  // mesma meta da home em /inscricao, /terms e /privacidad.
+  useSeo(view);
+
+  const navigateTo = (path: string, newView: ViewKey) => {
     window.history.pushState({}, '', path);
     setView(newView);
     window.scrollTo(0, 0);
@@ -1450,47 +1813,29 @@ export default function App() {
 
   const goToHome = () => navigateTo('/', 'home');
 
-  const goToPrivacy = (e: React.MouseEvent) => {
-    e.preventDefault();
-    navigateTo('/privacidad', 'privacy');
-  };
-
-  const goToTerms = (e: React.MouseEvent) => {
-    e.preventDefault();
-    navigateTo('/terms', 'terms');
-  };
-
-  const goToDeletion = (e: React.MouseEvent) => {
-    e.preventDefault();
-    navigateTo('/exclusao', 'deletion');
-  };
-
-  if (view === 'privacy') {
-    return <PrivacyPolicy onBack={goToHome} />;
-  }
-
-  if (view === 'terms') {
-    return <TermsOfService onBack={goToHome} />;
-  }
-
-  if (view === 'registration') {
-    return <InscricaoDigital onBack={goToHome} />;
-  }
-
-  if (view === 'deletion') {
-    return <DataDeletion onBack={goToHome} />;
+  if (view !== 'home') {
+    return (
+      <Suspense fallback={<RouteFallback />}>
+        {view === 'privacy' && <PrivacyPolicy onBack={goToHome} />}
+        {view === 'terms' && <TermsOfService onBack={goToHome} />}
+        {view === 'registration' && <InscricaoDigital onBack={goToHome} />}
+        {view === 'deletion' && <DataDeletion onBack={goToHome} />}
+      </Suspense>
+    );
   }
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="font-sans text-text-main bg-bg-light">
+        <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
+
         <AnimatePresence>
           {!introFinished && <IntroOverlay onFinish={handleIntroFinish} />}
         </AnimatePresence>
 
         <Navbar navigateTo={navigateTo} />
 
-        <main>
+        <main id="conteudo">
           <Hero />
           <Differentials />
           <Plans />
@@ -1499,6 +1844,7 @@ export default function App() {
           <Units />
           <Testimonials />
           <Coverage />
+          <FaqSection />
           <Contact />
         </main>
 

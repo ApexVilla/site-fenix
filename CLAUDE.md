@@ -10,6 +10,7 @@ npm run build    # Build de produção para dist/
 npm run lint     # Type-check apenas (tsc --noEmit) — não há ESLint
 npm run preview  # Serve o build de dist/
 npm run clean    # Remove dist/
+npm run images   # Regenera todas as imagens de public/ a partir de design-source/masters/
 ```
 
 Não há testes configurados. O idioma do site e de todo o conteúdo é **português brasileiro (pt-BR)**.
@@ -23,18 +24,38 @@ Site institucional da **Fênix Funerária** (planos funerários em Goiás — un
 `src/App.tsx` implementa um roteador manual via `window.history.pushState` + listener de `popstate`. As views são componentes de página inteira trocados por estado:
 
 - `/` → home (todas as seções em `App.tsx`)
-- `/inscricao` → `InscricaoDigital.tsx` (formulário de adesão multi-etapas)
+- `/inscricao` → `InscricaoDigital.tsx` (formulário de adesão em página única, dividido em seções)
 - `/privacidad` ou `/privacy` → `PrivacyPolicy.tsx`
 - `/terms` → `TermsOfService.tsx`
 - `/exclusao` (e aliases) → `DataDeletion.tsx`
 
-Ao adicionar uma rota: atualizar o `useEffect` de `handleLocation`, o tipo do estado `view`, os rewrites de SPA (já cobertos por `vercel.json`, `public/_redirects` e `public/.htaccess` — catch-all para `index.html`) e o `public/sitemap.xml`.
+Ao adicionar uma rota: atualizar o `useEffect` de `handleLocation`, o tipo `ViewKey` **e o mapa `ROUTES` em `src/seo.ts`**, os rewrites de SPA (já cobertos por `vercel.json`, `public/_redirects` e `public/.htaccess` — catch-all para `index.html`) e o `public/sitemap.xml`.
+
+Rotas que não sejam a home são carregadas por `React.lazy` + `Suspense` (code splitting) — quem chega pela home não baixa o formulário de inscrição nem as páginas jurídicas.
+
+### SEO por rota (`src/seo.ts`)
+
+Como a SPA troca de view sem recarregar, as meta tags estáticas do `index.html` descreveriam a home em todas as rotas. `useSeo(view)` reescreve título, description, canonical, robots, Open Graph e injeta o `BreadcrumbList` a cada mudança. **Fonte única dos dados de contato** (`PHONE`, `PHONE_E164`, `SITE_URL`) — importe daqui em vez de repetir strings.
 
 ### Estrutura da home
 
-Tudo em `src/App.tsx` (~1500 linhas): `IntroOverlay` (abertura com nuvens/logo, ~2.8s) → `Navbar` → `Hero` (parallax) → `Differentials` → `Plans` (Fênix R$53 / Ônix R$68) → `HowItWorks` → `About` (contadores) → `Units` → `Testimonials` → `Coverage` (carrossel 3D CSS) → `Contact` → `Footer` → `FloatingContact`.
+Tudo em `src/App.tsx`: `IntroOverlay` (abertura com nuvens/logo, ~1,6s, uma vez por sessão via `sessionStorage`) → `Navbar` (com scroll spy) → `Hero` (parallax) → `Differentials` → `Plans` (Fênix R$53 / Ônix R$68) → `HowItWorks` → `About` (contadores) → `Units` → `Testimonials` → `Coverage` (carrossel 3D) → `FaqSection` → `Contact` → `Footer` → `FloatingContact`.
+
+O carrossel 3D de coberturas gira por **animação CSS** (`@keyframes services-3d-spin`), não por `requestAnimationFrame` — isso tira o trabalho do thread principal. O JavaScript só assume o `transform` quando o usuário arrasta ou clica nas setas, momento em que a classe `.services-3d-inner--manual` desliga a animação. O ângulo é retomado pela Web Animations API (`getAnimations()[0].currentTime`) para não haver salto.
 
 Contato/proposta não envia para backend: o formulário monta uma mensagem formatada e abre o WhatsApp via `WhatsAppModal.tsx`.
+
+### Imagens (`scripts/build-images.py` + `src/SmartImage.tsx`)
+
+As artes originais ficam em `design-source/masters/` e **nunca** são publicadas. O script gera em `public/` as versões responsivas (WebP + JPEG, várias larguras), o logotipo, o conjunto completo de favicons/ícones PWA e a imagem de compartilhamento `og-image.jpg`. Também escreve `src/imagePlaceholders.ts` com dimensões e miniaturas base64 (blur-up).
+
+Para trocar logo ou favicon: substitua o arquivo em `design-source/masters/` e rode `npm run images`. Nada mais precisa mudar no código.
+
+Use sempre `<SmartImage name="chave" />` para fotos — ele entrega WebP com fallback, `srcset`, `width`/`height` (evita CLS) e `loading="lazy"`. Marque `priority` **apenas** no fundo do Hero, que é o elemento de LCP.
+
+### Conteúdo de FAQ
+
+`src/faq.ts` alimenta a seção visível. O mesmo conteúdo existe como JSON-LD `FAQPage` no `index.html` — fica lá, estático, para ser lido sem depender do JavaScript. **Ao editar uma resposta, atualize os dois lugares.**
 
 ### Design system
 
@@ -44,7 +65,9 @@ Definido em `src/index.css` via `@theme` do Tailwind 4 (não há `tailwind.confi
 
 - Deploy primário: Vercel (`vercel.json`); `public/.htaccess` e `public/_redirects` cobrem Apache/Netlify.
 - `public/` é copiado como raiz do site: imagens, `robots.txt`, `sitemap.xml`.
-- SEO é todo estático em `index.html` (meta tags, Open Graph, JSON-LD `FuneralHome` com dados reais das unidades). Ao mudar telefone/endereços/planos, atualizar também o JSON-LD.
+- O `index.html` traz o SEO base e três blocos JSON-LD: `FuneralHome` (com as unidades como `department`), `WebSite` e `FAQPage`. Ao mudar telefone/endereços/planos, atualizar também o JSON-LD **e** `src/seo.ts`.
+- `public/googlefb49393c2fe5f1d8.html` é a verificação de propriedade do Google Search Console. Ele mora em `public/` de propósito: em `dist/` seria apagado a cada build.
+- `vercel.json` define cache (`immutable` para bundles com hash, uma semana para imagens, revalidação sempre para o HTML), cabeçalhos de segurança e os redirects 301 das URLs duplicadas.
 - `dist/` é ignorado pelo git — gerar com `npm run build` na hora do deploy.
 
 ### Observações

@@ -1,1 +1,17 @@
-/*    /index.html   200
+# Fênix Funerária — regras da Netlify (a Vercel usa vercel.json)
+
+# URLs duplicadas apontam para a versão canônica
+/privacy            /privacidad   301
+/deletion           /exclusao     301
+/eliminacao         /exclusao     301
+/exclusao-conta     /exclusao     301
+/eliminacao-conta   /exclusao     301
+
+# Atalhos amigáveis para as seções da home
+/planos             /#plans       302
+/contato            /#contact     302
+/unidades           /#units       302
+/duvidas            /#faq         302
+
+# Rotas da SPA
+/*                  /index.html   200

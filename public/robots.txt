@@ -1,4 +1,67 @@
+# robots.txt — Fênix Funerária
+# https://fenixfuneraria.com
+
+# ---------------------------------------------------------------------------
+# Regra geral: o site inteiro é público e deve ser indexado.
+# ---------------------------------------------------------------------------
 User-agent: *
 Allow: /
+
+# A página de exclusão de dados existe por exigência de LGPD e das plataformas
+# de anúncios; não tem valor de busca e não deve competir com as demais.
+Disallow: /exclusao
+Disallow: /eliminacao
+Disallow: /exclusao-conta
+Disallow: /eliminacao-conta
+Disallow: /deletion
+
+# ---------------------------------------------------------------------------
+# Buscadores: acesso total, inclusive às imagens (aparecem na busca por fotos
+# das unidades e nos resultados locais).
+# ---------------------------------------------------------------------------
+User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Image
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+# ---------------------------------------------------------------------------
+# Assistentes de IA: liberados de propósito. Hoje muita gente pergunta
+# "qual a melhor funerária em Aparecida de Goiânia" direto ao assistente, e
+# bloquear estes robôs tira a Fênix dessas respostas.
+# Para bloquear no futuro, troque "Allow: /" por "Disallow: /" nos blocos abaixo.
+# ---------------------------------------------------------------------------
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+# ---------------------------------------------------------------------------
+# Robôs de auditoria de SEO: consomem banda sem trazer clientes.
+# ---------------------------------------------------------------------------
+User-agent: AhrefsBot
+Crawl-delay: 10
+
+User-agent: SemrushBot
+Crawl-delay: 10
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
 
 Sitemap: https://fenixfuneraria.com/sitemap.xml

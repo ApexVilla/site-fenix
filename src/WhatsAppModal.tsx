@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
 import { X, MapPin, MessageSquare, ArrowRight } from 'lucide-react';
 
@@ -23,19 +23,21 @@ const UNIT_CONTACTS = [
     id: 'catalao',
     name: 'Catalão',
     role: 'Filial',
-    number: '5564996004747',
-    registrationNumber: '5564996004747',
+    number: '5564992243622',
+    registrationNumber: '5564992243622',
     color: 'from-gold to-gold-light'
   },
   {
     id: 'ipameri',
     name: 'Ipameri',
     role: 'Filial',
-    number: '556295382038', // Routes to central but message specifies Ipameri
-    registrationNumber: '556281611010',
+    number: '5562998285678',
+    registrationNumber: '5562998285678',
     color: 'from-secondary to-accent'
   }
 ];
+
+const TITLE_ID = 'whatsapp-modal-title';
 
 export default function WhatsAppModal({
   isOpen,
@@ -44,6 +46,57 @@ export default function WhatsAppModal({
   type = 'contact',
   registrationData = ''
 }: WhatsAppModalProps) {
+  const modalRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  // Guarda o elemento que tinha foco antes de abrir, para devolvê-lo ao fechar
+  // (essencial para quem navega por teclado não "perder o lugar" na página).
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    closeButtonRef.current?.focus();
+
+    // Trava o scroll do body enquanto o modal está aberto.
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+        return;
+      }
+
+      // Focus trap simples: mantém Tab/Shift+Tab circulando dentro do modal.
+      if (event.key === 'Tab' && modalRef.current) {
+        const focusable = modalRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocusRef.current?.focus();
+    };
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleSelectUnit = (unit: typeof UNIT_CONTACTS[0]) => {
@@ -77,6 +130,10 @@ export default function WhatsAppModal({
 
       {/* Modal Content */}
       <motion.div
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={TITLE_ID}
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -87,10 +144,11 @@ export default function WhatsAppModal({
         <div className="absolute -top-20 -right-20 w-40 h-40 bg-primary/5 rounded-full blur-2xl pointer-events-none" />
         <div className="absolute -bottom-20 -left-20 w-40 h-40 bg-gold/5 rounded-full blur-2xl pointer-events-none" />
 
-        {/* Close Button */}
+        {/* Close Button: área de toque mínima de 44x44px (antes ~36px) */}
         <button
+          ref={closeButtonRef}
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-full hover:bg-gray-100 text-text-soft hover:text-text-main transition-colors"
+          className="absolute top-4 right-4 w-11 h-11 flex items-center justify-center rounded-full hover:bg-gray-100 text-text-soft hover:text-text-main transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           aria-label="Fechar modal"
         >
           <X size={20} />
@@ -101,7 +159,7 @@ export default function WhatsAppModal({
           <div className="w-12 h-12 rounded-2xl bg-whatsapp/10 text-whatsapp flex items-center justify-center mx-auto mb-4">
             <MessageSquare size={24} />
           </div>
-          <h3 className="text-2xl font-serif text-text-main font-bold">Falar no WhatsApp</h3>
+          <h3 id={TITLE_ID} className="text-2xl font-serif text-text-main font-bold">Falar no WhatsApp</h3>
           <p className="text-text-soft text-sm mt-1">
             Selecione qual unidade Fênix você deseja contatar:
           </p>
@@ -123,7 +181,10 @@ export default function WhatsAppModal({
                   <h4 className="font-bold text-text-main text-sm group-hover:text-primary transition-colors">
                     {unit.name}
                   </h4>
-                  <span className="text-[10px] font-black uppercase text-text-soft tracking-wider">
+                  {/* 10px é abaixo do tamanho mínimo recomendado de legibilidade; o
+                      contraste de text-soft em branco (~5:1) já passa AA, mas o
+                      texto minúsculo por si só prejudica leitura — subimos para xs */}
+                  <span className="text-xs font-black uppercase text-text-soft tracking-wider">
                     {unit.role}
                   </span>
                 </div>
@@ -136,7 +197,7 @@ export default function WhatsAppModal({
         </div>
 
         {/* Note */}
-        <p className="text-[10px] text-center text-text-soft mt-6 uppercase tracking-wider font-bold">
+        <p className="text-xs text-center text-text-soft mt-6 uppercase tracking-wider font-bold">
           Atendimento Funerário 24 Horas
         </p>
       </motion.div>

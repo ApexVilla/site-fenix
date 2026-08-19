@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import WhatsAppModal from './WhatsAppModal';
 
 const WhatsAppIcon = ({ size = 32 }: { size?: number }) => (
@@ -10,43 +10,53 @@ const WhatsAppIcon = ({ size = 32 }: { size?: number }) => (
 
 const FloatingContact = () => {
   const [isOpen, setIsOpen] = useState(false);
+  // Usuários com "reduzir movimento" ativado não devem receber os anéis de pulso
+  // infinitos — eles rodam para sempre e consomem CPU/bateria sem benefício funcional.
+  const reduceMotion = useReducedMotion();
 
   return (
     <>
       <div className="fixed bottom-8 right-8 z-[100] flex flex-col items-end gap-3 pointer-events-none">
-        <AnimatePresence>
-          <motion.div
-            initial={{ opacity: 0, x: 20, scale: 0.8 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            transition={{ delay: 2, duration: 0.5 }}
-            className="pointer-events-auto"
-          >
-            <div className="relative group">
-              {/* Tooltip */}
-              <div className="absolute right-full mr-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap">
-                <div className="bg-white/90 backdrop-blur-md px-4 py-2 rounded-xl shadow-xl border border-primary/5 text-primary text-sm font-bold flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-whatsapp animate-pulse" />
-                  Dúvidas? Fale conosco 24h
-                  <div className="absolute right-[-6px] top-1/2 -translate-y-1/2 w-0 h-0 border-t-[6px] border-t-transparent border-b-[6px] border-b-transparent border-l-[6px] border-l-white/90" />
-                </div>
+        {/* AnimatePresence removido: não há saída condicional deste nó, então ele
+            só adicionava overhead sem cumprir função (exit nunca dispara). */}
+        <motion.div
+          initial={{ opacity: 0, x: 20, scale: 0.8 }}
+          animate={{ opacity: 1, x: 0, scale: 1 }}
+          transition={{ delay: 2, duration: 0.5 }}
+          className="pointer-events-auto"
+        >
+          <div className="relative group">
+            {/* Tooltip: aria-hidden porque a informação já é lida via aria-label do
+                botão; ainda assim exibimos no foco por teclado (group-focus-within)
+                para dar o mesmo reforço visual que o hover dá ao mouse. */}
+            <div
+              aria-hidden="true"
+              className="absolute right-full mr-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap"
+            >
+              <div className="bg-white/90 backdrop-blur-md px-4 py-2 rounded-xl shadow-xl border border-primary/5 text-primary text-sm font-bold flex items-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-whatsapp animate-pulse" />
+                Dúvidas? Fale conosco 24h
+                <div className="absolute right-[-6px] top-1/2 -translate-y-1/2 w-0 h-0 border-t-[6px] border-t-transparent border-b-[6px] border-b-transparent border-l-[6px] border-l-white/90" />
               </div>
-
-              {/* Pulse Rings */}
-              <div className="absolute inset-0 rounded-full bg-whatsapp/20 animate-pulse-ring" />
-              <div className="absolute inset-0 rounded-full bg-whatsapp/10 animate-pulse-ring [animation-delay:1s]" />
-
-              {/* Main Button */}
-              <motion.button
-                onClick={() => setIsOpen(true)}
-                whileHover={{ scale: 1.1, rotate: 5 }}
-                whileTap={{ scale: 0.9 }}
-                className="relative w-16 h-16 bg-whatsapp text-white rounded-full flex items-center justify-center shadow-xl shadow-whatsapp/30 hover:shadow-2xl hover:shadow-whatsapp/40 transition-all z-10 cursor-pointer pointer-events-auto"
-              >
-                <WhatsAppIcon size={32} />
-              </motion.button>
             </div>
-          </motion.div>
-        </AnimatePresence>
+
+            {/* Pulse Rings: só renderizam a classe de animação quando o usuário
+                não pediu movimento reduzido (gated via JS já que o CSS está fora do escopo). */}
+            <div className={`absolute inset-0 rounded-full bg-whatsapp/20 ${reduceMotion ? '' : 'animate-pulse-ring'}`} />
+            <div className={`absolute inset-0 rounded-full bg-whatsapp/10 ${reduceMotion ? '' : 'animate-pulse-ring [animation-delay:1s]'}`} />
+
+            {/* Main Button */}
+            <motion.button
+              onClick={() => setIsOpen(true)}
+              whileHover={{ scale: 1.1, rotate: 5 }}
+              whileTap={{ scale: 0.9 }}
+              aria-label="Falar com a Fênix Funerária pelo WhatsApp"
+              className="relative w-16 h-16 bg-whatsapp text-white rounded-full flex items-center justify-center shadow-xl shadow-whatsapp/30 hover:shadow-2xl hover:shadow-whatsapp/40 transition-all z-10 cursor-pointer pointer-events-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-whatsapp focus-visible:ring-offset-2"
+            >
+              <WhatsAppIcon size={32} />
+            </motion.button>
+          </div>
+        </motion.div>
       </div>
 
       <WhatsAppModal 

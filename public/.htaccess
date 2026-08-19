@@ -1,8 +1,55 @@
+# Fênix Funerária — configuração para hospedagem Apache.
+# (Na Vercel quem manda é o vercel.json; na Netlify, o _redirects.)
+
+# ---------------------------------------------------------------------------
+# Rotas da SPA: qualquer caminho que não seja um arquivo real cai no index.html
+# ---------------------------------------------------------------------------
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # URLs antigas/duplicadas apontam para a versão canônica
+  RewriteRule ^privacy/?$ /privacidad [R=301,L]
+  RewriteRule ^(deletion|eliminacao|exclusao-conta|eliminacao-conta)/?$ /exclusao [R=301,L]
+
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule . /index.html [L]
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# Compressão — reduz o HTML/CSS/JS em cerca de 70%
+# ---------------------------------------------------------------------------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css
+  AddOutputFilterByType DEFLATE application/javascript application/json
+  AddOutputFilterByType DEFLATE application/xml image/svg+xml
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# Cache do navegador
+# ---------------------------------------------------------------------------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg              "access plus 1 week"
+  ExpiresByType image/png               "access plus 1 week"
+  ExpiresByType image/webp              "access plus 1 week"
+  ExpiresByType image/x-icon            "access plus 1 month"
+  ExpiresByType text/css                "access plus 1 year"
+  ExpiresByType application/javascript  "access plus 1 year"
+  # O HTML nunca fica em cache, senão um deploy novo não aparece
+  ExpiresByType text/html               "access plus 0 seconds"
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+# WebP e manifest precisam do MIME correto em servidores antigos
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType application/manifest+json .webmanifest
 </IfModule>

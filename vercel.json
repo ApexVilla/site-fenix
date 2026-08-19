@@ -1,5 +1,57 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }
+  ],
+  "redirects": [
+    { "source": "/privacy", "destination": "/privacidad", "permanent": true },
+    { "source": "/deletion", "destination": "/exclusao", "permanent": true },
+    { "source": "/eliminacao", "destination": "/exclusao", "permanent": true },
+    { "source": "/exclusao-conta", "destination": "/exclusao", "permanent": true },
+    { "source": "/eliminacao-conta", "destination": "/exclusao", "permanent": true },
+    { "source": "/planos", "destination": "/#plans", "permanent": false },
+    { "source": "/contato", "destination": "/#contact", "permanent": false },
+    { "source": "/unidades", "destination": "/#units", "permanent": false },
+    { "source": "/duvidas", "destination": "/#faq", "permanent": false }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
+        { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" }
+      ]
+    },
+    {
+      "//": "Bundles do Vite já carregam hash no nome — podem ficar em cache eterno.",
+      "source": "/assets/:file*.(js|css)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "//": "Imagens não têm hash: cache de uma semana, revalidando em segundo plano.",
+      "source": "/(.*).(jpg|jpeg|png|webp|avif|svg|ico)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/(robots.txt|sitemap.xml|site.webmanifest)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
+      "//": "O HTML precisa ser revalidado sempre, senão um deploy novo não aparece.",
+      "source": "/",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    }
   ]
 }

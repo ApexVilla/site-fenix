@@ -358,11 +358,11 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
         {/* Header */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
           <div>
-            <button 
+            <button
               onClick={onBack}
-              className="flex items-center gap-2 text-text-soft hover:text-primary transition-colors mb-4 group"
+              className="flex items-center gap-2 min-h-[44px] text-text-soft hover:text-primary transition-colors mb-4 group"
             >
-              <ChevronLeft size={20} className="group-hover:-translate-x-1 transition-transform" />
+              <ChevronLeft size={20} className="group-hover:-translate-x-1 transition-transform" aria-hidden="true" />
               Voltar ao Início
             </button>
             <h1 className="text-3xl md:text-4xl font-serif text-primary font-bold">Inscrição Digital</h1>
@@ -373,12 +373,13 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
               <span className="px-3 py-1 bg-white border border-gray-200 rounded-full text-xs font-bold text-primary shadow-sm">
                 Sistema Fênix 2.1
               </span>
-              <span className="px-3 py-1 bg-success/10 text-success rounded-full text-xs font-bold shadow-sm">
+              {/* Trocado de text-success para text-primary: o verde padrão do Tailwind não atinge 4.5:1 sobre fundo quase branco */}
+              <span className="px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-bold shadow-sm">
                 Seguro & Criptografado
               </span>
             </div>
             <div className="bg-primary/5 px-4 py-1.5 rounded-xl border border-primary/20 flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase text-primary/60 tracking-tighter">Proposta Nº</span>
+              <span className="text-[10px] font-black uppercase text-primary/80 tracking-tighter">Proposta Nº</span>
               <span className="text-lg font-serif font-bold text-primary tracking-widest">{String(formId).padStart(3, '0')}</span>
             </div>
           </div>
@@ -386,10 +387,12 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
 
         <div className="bg-white rounded-2xl p-6 mb-8 border border-gray-100 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-1">
-            <label className="text-[0.65rem] font-bold text-text-soft uppercase tracking-wider">Como nos conheceu?</label>
+            <label htmlFor="como_conheceu" className="text-[0.65rem] font-bold text-text-soft uppercase tracking-wider">Como nos conheceu?</label>
             <div className="relative">
-              <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-              <select 
+              {/* text-gray-400 trocado por text-text-soft: o cinza padrão do Tailwind não atinge 3:1 sobre fundo branco */}
+              <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 text-text-soft" size={18} aria-hidden="true" />
+              <select
+                id="como_conheceu"
                 name="como_conheceu"
                 value={formData.como_conheceu || ''}
                 onChange={handleInputChange}
@@ -406,10 +409,11 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
             </div>
           </div>
           <div className="space-y-1">
-            <label className="text-[0.65rem] font-bold text-text-soft uppercase tracking-wider">Consultor / Vendedor (Opcional)</label>
+            <label htmlFor="vendedor" className="text-[0.65rem] font-bold text-text-soft uppercase tracking-wider">Consultor / Vendedor (Opcional)</label>
             <div className="relative">
-              <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-              <select 
+              <User className="absolute left-3 top-1/2 -translate-y-1/2 text-text-soft" size={18} aria-hidden="true" />
+              <select
+                id="vendedor"
                 name="vendedor"
                 value={formData.vendedor}
                 onChange={handleInputChange}
@@ -435,42 +439,49 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
           {/* Section: Personal Info */}
           <section className="bg-white rounded-[2rem] p-8 shadow-sm border border-gray-100">
             <h2 className="text-xl font-serif text-primary font-bold mb-6 flex items-center gap-3">
-              <User size={24} className="text-secondary" />
+              <User size={24} className="text-secondary" aria-hidden="true" />
               Dados do Contribuinte
             </h2>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="md:col-span-2 space-y-2">
-                <label className="text-sm font-bold text-text-main">Nome Completo <span className="text-red-500">*</span></label>
-                <input 
-                  type="text" 
+                <label htmlFor="nome" className="text-sm font-bold text-text-main">Nome Completo <span className="text-red-600" aria-hidden="true">*</span></label>
+                <input
+                  type="text"
+                  id="nome"
                   name="nome"
                   value={formData.nome}
                   onChange={handleInputChange}
+                  aria-required="true"
                   className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-secondary outline-none transition-all bg-bg-light/30"
                   placeholder="Ex: João da Silva"
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-bold text-text-main">CPF / CNPJ <span className="text-red-500">*</span></label>
+                <label htmlFor="cpf" className="text-sm font-bold text-text-main">CPF / CNPJ <span className="text-red-600" aria-hidden="true">*</span></label>
                 <div className="relative">
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
+                    id="cpf"
                     name="cpf"
                     value={formData.cpf}
                     onChange={handleInputChange}
+                    aria-required="true"
+                    aria-invalid={!!errors.cpf}
+                    aria-describedby={errors.cpf ? 'cpf-error' : undefined}
                     className={`w-full px-4 py-3 rounded-xl border ${errors.cpf ? 'border-red-500 bg-red-50/10' : 'border-gray-200'} focus:border-secondary outline-none transition-all`}
                     placeholder="000.000.000-00 ou 00.000.000/0000-00"
                   />
-                  {errors.cpf && <span className="absolute -bottom-5 left-0 text-[10px] text-red-500 font-bold uppercase">{errors.cpf}</span>}
+                  {errors.cpf && <span id="cpf-error" role="alert" className="absolute -bottom-5 left-0 text-[10px] text-red-600 font-bold uppercase">{errors.cpf}</span>}
                 </div>
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-bold text-text-main">RG</label>
-                <input 
-                  type="text" 
+                <label htmlFor="rg" className="text-sm font-bold text-text-main">RG</label>
+                <input
+                  type="text"
+                  id="rg"
                   name="rg"
                   value={formData.rg}
                   onChange={handleInputChange}
@@ -480,9 +491,10 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-bold text-text-main">Data de Nascimento</label>
-                <input 
-                  type="date" 
+                <label htmlFor="nascimento" className="text-sm font-bold text-text-main">Data de Nascimento</label>
+                <input
+                  type="date"
+                  id="nascimento"
                   name="nascimento"
                   value={formData.nascimento}
                   onChange={handleInputChange}
@@ -491,8 +503,9 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-bold text-text-main">Estado Civil</label>
-                <select 
+                <label htmlFor="estado_civil" className="text-sm font-bold text-text-main">Estado Civil</label>
+                <select
+                  id="estado_civil"
                   name="estado_civil"
                   value={formData.estado_civil}
                   onChange={handleInputChange}
@@ -509,8 +522,9 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
 
               <div className="grid grid-cols-3 gap-4">
                 <div className="col-span-1 space-y-2">
-                  <label className="text-sm font-bold text-text-main">Naturalidade (UF)</label>
-                  <select 
+                  <label htmlFor="naturalidade" className="text-sm font-bold text-text-main">Naturalidade (UF)</label>
+                  <select
+                    id="naturalidade"
                     name="naturalidade"
                     value={formData.naturalidade}
                     onChange={handleInputChange}
@@ -523,9 +537,10 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
                   </select>
                 </div>
                 <div className="col-span-2 space-y-2">
-                  <label className="text-sm font-bold text-text-main">Naturalidade (Cidade)</label>
-                  <input 
-                    type="text" 
+                  <label htmlFor="nat_cidade" className="text-sm font-bold text-text-main">Naturalidade (Cidade)</label>
+                  <input
+                    type="text"
+                    id="nat_cidade"
                     name="nat_cidade"
                     value={formData.nat_cidade}
                     onChange={handleInputChange}
@@ -536,8 +551,9 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-bold text-text-main">Profissão</label>
-                <select 
+                <label htmlFor="profissao" className="text-sm font-bold text-text-main">Profissão</label>
+                <select
+                  id="profissao"
                   name="profissao"
                   value={formData.profissao}
                   onChange={handleInputChange}
@@ -551,8 +567,9 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-bold text-text-main">Religião</label>
-                <select 
+                <label htmlFor="religiao" className="text-sm font-bold text-text-main">Religião</label>
+                <select
+                  id="religiao"
                   name="religiao"
                   value={formData.religiao}
                   onChange={handleInputChange}
@@ -570,15 +587,16 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
           {/* Section: Address & Contact */}
           <section className="bg-white rounded-[2rem] p-8 shadow-sm border border-gray-100">
             <h2 className="text-xl font-serif text-primary font-bold mb-6 flex items-center gap-3">
-              <MapPin size={24} className="text-secondary" />
+              <MapPin size={24} className="text-secondary" aria-hidden="true" />
               Endereço e Contato
             </h2>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="md:col-span-2 space-y-2">
-                <label className="text-sm font-bold text-text-main">Residência (Rua, nº, Bairro)</label>
-                <input 
-                  type="text" 
+                <label htmlFor="residencia" className="text-sm font-bold text-text-main">Residência (Rua, nº, Bairro)</label>
+                <input
+                  type="text"
+                  id="residencia"
                   name="residencia"
                   value={formData.residencia}
                   onChange={handleInputChange}
@@ -588,10 +606,11 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-bold text-text-main">CEP</label>
+                <label htmlFor="cep" className="text-sm font-bold text-text-main">CEP</label>
                 <div className="relative">
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
+                    id="cep"
                     name="cep"
                     value={formData.cep}
                     onChange={handleInputChange}
@@ -599,17 +618,19 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
                     placeholder="00000-000"
                   />
                   {loadingCEP && (
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                      <div className="w-5 h-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2" role="status">
+                      <div className="w-5 h-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin" aria-hidden="true" />
+                      <span className="sr-only">Buscando endereço pelo CEP...</span>
                     </div>
                   )}
                 </div>
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-bold text-text-main">Cidade / UF</label>
-                <input 
-                  type="text" 
+                <label htmlFor="cidade" className="text-sm font-bold text-text-main">Cidade / UF</label>
+                <input
+                  type="text"
+                  id="cidade"
                   name="cidade"
                   value={formData.cidade}
                   onChange={handleInputChange}
@@ -619,22 +640,24 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-bold text-text-main">Telefone Principal</label>
+                <label htmlFor="fone1" className="text-sm font-bold text-text-main">Telefone Principal</label>
                 <div className="relative">
-                  <input 
-                    type="tel" 
+                  <input
+                    type="tel"
+                    id="fone1"
                     name="fone1"
                     value={formData.fone1}
                     onChange={handleInputChange}
                     className="w-full px-4 py-3 pr-12 rounded-xl border border-gray-200 focus:border-secondary outline-none transition-all"
-                    placeholder="(62) 99999-9999"
+                    placeholder="(00) 00000-0000"
                   />
                   {formData.fone1.replace(/\D/g, '').length >= 10 && (
-                    <a 
+                    <a
                       href={`https://wa.me/55${formData.fone1.replace(/\D/g, '')}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#25D366] hover:text-[#128C7E] transition-colors"
+                      className="absolute right-0 top-1/2 -translate-y-1/2 p-3 flex items-center justify-center text-[#25D366] hover:text-[#128C7E] transition-colors"
+                      aria-label="Verificar este número no WhatsApp"
                       title="Verificar WhatsApp"
                     >
                       <WhatsAppIcon size={20} />
@@ -644,22 +667,24 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-bold text-text-main">Telefone Alternativo</label>
+                <label htmlFor="fone2" className="text-sm font-bold text-text-main">Telefone Alternativo</label>
                 <div className="relative">
-                  <input 
-                    type="tel" 
+                  <input
+                    type="tel"
+                    id="fone2"
                     name="fone2"
                     value={formData.fone2}
                     onChange={handleInputChange}
                     className="w-full px-4 py-3 pr-12 rounded-xl border border-gray-200 focus:border-secondary outline-none transition-all"
-                    placeholder="(62) 99999-9999"
+                    placeholder="(00) 00000-0000"
                   />
                   {formData.fone2.replace(/\D/g, '').length >= 10 && (
-                    <a 
+                    <a
                       href={`https://wa.me/55${formData.fone2.replace(/\D/g, '')}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#25D366] hover:text-[#128C7E] transition-colors"
+                      className="absolute right-0 top-1/2 -translate-y-1/2 p-3 flex items-center justify-center text-[#25D366] hover:text-[#128C7E] transition-colors"
+                      aria-label="Verificar este número no WhatsApp"
                       title="Verificar WhatsApp"
                     >
                       <WhatsAppIcon size={20} />
@@ -669,11 +694,12 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
               </div>
 
               <div className="md:col-span-2 space-y-2">
-                <label className="text-sm font-bold text-text-main">E-mail</label>
+                <label htmlFor="email" className="text-sm font-bold text-text-main">E-mail</label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-                  <input 
-                    type="email" 
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-text-soft" size={18} aria-hidden="true" />
+                  <input
+                    type="email"
+                    id="email"
                     name="email"
                     value={formData.email}
                     onChange={handleInputChange}
@@ -688,45 +714,42 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
           {/* Section: Plan Details */}
           <section className="bg-white rounded-[2rem] p-8 shadow-sm border border-gray-100">
             <h2 className="text-xl font-serif text-primary font-bold mb-6 flex items-center gap-3">
-              <Shield size={24} className="text-secondary" />
+              <Shield size={24} className="text-secondary" aria-hidden="true" />
               Plano Selecionado
             </h2>
-            
-            <div className="grid grid-cols-2 gap-4 mb-8 max-w-2xl mx-auto">
+
+            <div className="grid grid-cols-2 gap-4 mb-8 max-w-2xl mx-auto" role="radiogroup" aria-label="Escolha do plano funerário">
               {[
                 { id: 'Ônix', label: 'Ônix', icon: '🔷', price: '68,00' },
                 { id: 'Fênix', label: 'Fênix', icon: '🦅', price: '53,00' }
               ].map(plano => (
-                <label 
+                <label
                   key={plano.id}
                   className={`
-                    relative flex flex-col items-center justify-center p-6 rounded-2xl border-2 transition-all cursor-pointer
-                    ${formData.plano === plano.id 
-                      ? 'border-primary bg-primary/5 text-primary shadow-md' 
+                    relative flex flex-col items-center justify-center p-6 rounded-2xl border-2 transition-all cursor-pointer min-h-[44px]
+                    ${formData.plano === plano.id
+                      ? 'border-primary bg-primary/5 text-primary shadow-md'
                       : 'border-gray-100 hover:border-gray-200 text-text-soft bg-white'}
                   `}
                 >
-                  <input 
-                    type="radio" 
-                    name="plano" 
+                  <input
+                    type="radio"
+                    name="plano"
                     value={plano.id}
                     checked={formData.plano === plano.id}
-                    onChange={(e) => {
-                      handleInputChange(e);
-                      // Adhesion fee is fixed at 150,00 as requested
-                      // This comment just clarifies we keep valor_repassado as '150,00'
-                    }}
+                    onChange={handleInputChange}
                     className="absolute opacity-0"
                   />
-                  <span className="text-3xl mb-2">{plano.icon}</span>
+                  <span className="text-3xl mb-2" aria-hidden="true">{plano.icon}</span>
                   <span className="text-sm font-black uppercase tracking-tight">{plano.label}</span>
-                  <span className="text-xs font-bold opacity-60 mt-1">R$ {plano.price}/mês</span>
+                  {/* opacity-60 removido: reduzia o contraste do preço abaixo de 4.5:1 em texto pequeno */}
+                  <span className="text-xs font-bold mt-1">R$ {plano.price}/mês</span>
                   {formData.plano === plano.id && (
-                    <motion.div 
+                    <motion.div
                       layoutId="activePlan"
                       className="absolute -top-2 -right-2 bg-primary text-white p-1 rounded-full shadow-lg"
                     >
-                      <CheckCircle2 size={14} />
+                      <CheckCircle2 size={14} aria-hidden="true" />
                     </motion.div>
                   )}
                 </label>
@@ -734,27 +757,31 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
             </div>
 
             <div className="max-w-md mx-auto mb-8 p-6 bg-primary/5 rounded-2xl border border-primary/20 text-center">
-              <label className="text-sm font-bold text-primary block mb-2">Valor da Adesão</label>
+              <label htmlFor="valor_repassado" className="text-sm font-bold text-primary block mb-2">Valor da Adesão</label>
               <div className="relative max-w-[200px] mx-auto">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-primary opacity-60">R$</span>
-                <input 
-                  type="text" 
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-primary/80" aria-hidden="true">R$</span>
+                <input
+                  type="text"
+                  id="valor_repassado"
                   name="valor_repassado"
                   value={formData.valor_repassado}
                   readOnly
+                  aria-readonly="true"
                   className="w-full pl-12 pr-4 py-3 rounded-xl border-2 border-primary/10 outline-none bg-white font-bold text-xl text-primary text-center"
                 />
               </div>
-              <p className="text-[10px] text-primary/60 mt-2 font-bold uppercase tracking-wider">Valor Padrão do Sistema</p>
+              <p className="text-[10px] text-primary/80 mt-2 font-bold uppercase tracking-wider">Valor Padrão do Sistema</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6 bg-bg-light/50 rounded-2xl border border-gray-100">
               <div className="space-y-2">
-                <label className="text-sm font-bold text-text-main">Melhor dia de Vencimento <span className="text-red-500">*</span></label>
-                <select 
+                <label htmlFor="dia_vencimento" className="text-sm font-bold text-text-main">Melhor dia de Vencimento <span className="text-red-600" aria-hidden="true">*</span></label>
+                <select
+                  id="dia_vencimento"
                   name="dia_vencimento"
                   value={formData.dia_vencimento || '10'}
                   onChange={handleInputChange}
+                  aria-required="true"
                   className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-secondary outline-none transition-all bg-white font-bold text-primary"
                 >
                   {['05', '10', '15', '20', '25', '30'].map(day => (
@@ -762,15 +789,16 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
                   ))}
                 </select>
                 {formData.venc_prestacao && (
-                  <p className="text-[11px] text-primary/70 font-bold uppercase tracking-wider">
+                  <p className="text-[11px] text-primary/80 font-bold uppercase tracking-wider">
                     🗓️ Primeira mensalidade: {formData.venc_prestacao.split('-').reverse().join('/')}
                   </p>
                 )}
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-bold text-text-main">Como prefere pagar as mensalidades?</label>
-                <select 
+                <label htmlFor="metodo_cobranca" className="text-sm font-bold text-text-main">Como prefere pagar as mensalidades?</label>
+                <select
+                  id="metodo_cobranca"
                   name="metodo_cobranca"
                   value={formData.metodo_cobranca}
                   onChange={handleInputChange}
@@ -783,8 +811,9 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
 
               {formData.metodo_cobranca === 'Cobrador' && (
                 <div className="space-y-2">
-                  <label className="text-sm font-bold text-text-main">Cobrar no mesmo endereço residencial?</label>
-                  <select 
+                  <label htmlFor="mesmo_endereco_cobranca" className="text-sm font-bold text-text-main">Cobrar no mesmo endereço residencial?</label>
+                  <select
+                    id="mesmo_endereco_cobranca"
                     name="mesmo_endereco_cobranca"
                     value={formData.mesmo_endereco_cobranca}
                     onChange={handleInputChange}
@@ -799,12 +828,14 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
 
               {formData.metodo_cobranca === 'Cobrador' && formData.mesmo_endereco_cobranca === 'Não' && (
                 <div className="space-y-2 md:col-span-2">
-                  <label className="text-sm font-bold text-text-main">Endereço de Cobrança <span className="text-red-500">*</span></label>
-                  <input 
-                    type="text" 
+                  <label htmlFor="endereco_cobranca" className="text-sm font-bold text-text-main">Endereço de Cobrança <span className="text-red-600" aria-hidden="true">*</span></label>
+                  <input
+                    type="text"
+                    id="endereco_cobranca"
                     name="endereco_cobranca"
                     value={formData.endereco_cobranca}
                     onChange={handleInputChange}
+                    aria-required="true"
                     className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-secondary outline-none transition-all bg-white"
                     placeholder="Ex: Rua das Flores, 123, Centro"
                   />
@@ -812,12 +843,15 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
               )}
 
               <div className="space-y-2 md:col-span-2">
-                <label className="text-sm font-bold text-text-main opacity-60">Data de Cadastro (Automática)</label>
-                <input 
-                  type="date" 
+                {/* opacity-60 trocado por text-text-soft: mantém o tom discreto sem cair abaixo de 4.5:1 */}
+                <label htmlFor="data_pedido" className="text-sm font-bold text-text-soft">Data de Cadastro (Automática)</label>
+                <input
+                  type="date"
+                  id="data_pedido"
                   name="data_pedido"
                   value={formData.data_pedido}
                   readOnly
+                  aria-readonly="true"
                   className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-secondary outline-none transition-all bg-gray-50 text-text-soft"
                 />
               </div>
@@ -828,10 +862,11 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
           <section className="bg-white rounded-[2rem] p-8 shadow-sm border border-gray-100">
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-xl font-serif text-primary font-bold flex items-center gap-3">
-                <Heart size={24} className="text-secondary" />
+                <Heart size={24} className="text-secondary" aria-hidden="true" />
                 Dependentes
               </h2>
-              <span className="text-xs font-bold text-text-soft uppercase bg-bg-light px-3 py-1 rounded-full">
+              {/* aria-live avisa por leitor de tela quando a contagem muda, sem precisar focar no elemento */}
+              <span aria-live="polite" className="text-xs font-bold text-text-soft uppercase bg-bg-light px-3 py-1 rounded-full">
                 {dependents.length} Inclusos
               </span>
             </div>
@@ -839,7 +874,7 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
             <div className="space-y-4 mb-6">
               <AnimatePresence mode="popLayout">
                 {dependents.map((dep, index) => (
-                  <motion.div 
+                  <motion.div
                     key={dep.id}
                     initial={{ opacity: 0, scale: 0.95, y: 10 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -847,23 +882,24 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
                     className="p-6 bg-bg-light/30 rounded-2xl border border-gray-100 relative group"
                   >
                     <div className="flex justify-between items-center mb-4">
-                      <span className="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold">
+                      <span className="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold" aria-hidden="true">
                         {index + 1}
                       </span>
-                      <button 
+                      <button
                         onClick={() => removeDependent(dep.id)}
-                        className="text-text-soft hover:text-red-500 transition-colors p-1"
-                        aria-label="Remover dependente"
+                        className="text-text-soft hover:text-red-600 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg"
+                        aria-label={`Remover dependente ${index + 1}${dep.nome ? `: ${dep.nome}` : ''}`}
                       >
-                        <Trash2 size={18} />
+                        <Trash2 size={18} aria-hidden="true" />
                       </button>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <label className="text-[0.65rem] font-bold text-text-soft uppercase">Nome Completo</label>
-                        <input 
-                          type="text" 
+                        <label htmlFor={`dep-nome-${dep.id}`} className="text-[0.65rem] font-bold text-text-soft uppercase">Nome Completo</label>
+                        <input
+                          type="text"
+                          id={`dep-nome-${dep.id}`}
                           value={dep.nome}
                           onChange={(e) => updateDependent(dep.id, 'nome', e.target.value)}
                           className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-secondary outline-none transition-all bg-white"
@@ -872,8 +908,9 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1">
-                          <label className="text-[0.65rem] font-bold text-text-soft uppercase">Parentesco</label>
-                          <select 
+                          <label htmlFor={`dep-parente-${dep.id}`} className="text-[0.65rem] font-bold text-text-soft uppercase">Parentesco</label>
+                          <select
+                            id={`dep-parente-${dep.id}`}
                             value={dep.parente}
                             onChange={(e) => updateDependent(dep.id, 'parente', e.target.value)}
                             className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-secondary outline-none transition-all bg-white"
@@ -885,9 +922,10 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
                           </select>
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[0.65rem] font-bold text-text-soft uppercase">CPF</label>
-                          <input 
-                            type="text" 
+                          <label htmlFor={`dep-cpf-${dep.id}`} className="text-[0.65rem] font-bold text-text-soft uppercase">CPF</label>
+                          <input
+                            type="text"
+                            id={`dep-cpf-${dep.id}`}
                             value={dep.cpf}
                             onChange={(e) => updateDependent(dep.id, 'cpf', e.target.value)}
                             className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-secondary outline-none transition-all bg-white"
@@ -901,11 +939,11 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
               </AnimatePresence>
             </div>
 
-            <button 
+            <button
               onClick={addDependent}
               className="w-full py-4 border-2 border-dashed border-gray-200 rounded-2xl text-text-soft font-bold flex items-center justify-center gap-2 hover:border-primary hover:text-primary hover:bg-primary/5 transition-all"
             >
-              <Plus size={20} />
+              <Plus size={20} aria-hidden="true" />
               Adicionar Dependente
             </button>
           </section>
@@ -913,10 +951,13 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
           {/* Section: Observations */}
           <section className="bg-white rounded-[2rem] p-8 shadow-sm border border-gray-100">
             <h2 className="text-xl font-serif text-primary font-bold mb-6 flex items-center gap-3">
-              <FileText size={24} className="text-secondary" />
+              <FileText size={24} className="text-secondary" aria-hidden="true" />
               Observações
             </h2>
-            <textarea 
+            {/* Label associado via sr-only: o h2 acima é visualmente o rótulo da seção, mas não substitui o <label> programático do campo */}
+            <label htmlFor="obs" className="sr-only">Observações adicionais sobre o pedido</label>
+            <textarea
+              id="obs"
               name="obs"
               value={formData.obs}
               onChange={handleInputChange}
@@ -928,16 +969,16 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
 
           {/* Actions */}
           <div className="flex flex-col gap-4 mt-12">
-            <button 
+            <button
               onClick={handleSubmit}
               className="w-full py-5 rounded-2xl bg-whatsapp text-white font-bold text-lg flex items-center justify-center gap-3 shadow-xl shadow-whatsapp/20 hover:scale-[1.02] active:scale-[0.98] transition-all btn-shimmer"
             >
               <WhatsAppIcon size={22} className="fill-white" />
               Finalizar Inscrição e Enviar
             </button>
-            <button 
+            <button
               onClick={clearForm}
-              className="w-full py-4 rounded-xl border border-gray-200 text-text-soft font-semibold hover:border-red-400 hover:text-red-500 transition-all flex items-center justify-center gap-2"
+              className="w-full py-4 rounded-xl border border-gray-200 text-text-soft font-semibold hover:border-red-400 hover:text-red-600 transition-all flex items-center justify-center gap-2"
             >
               Limpar Formulário
             </button>
@@ -945,10 +986,12 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
         </div>
       </div>
 
-      {/* Floating Toast */}
+      {/* Floating Toast: role="status" + aria-live anuncia a mensagem para leitores de tela sem exigir foco */}
       <AnimatePresence>
         {toast && (
-          <motion.div 
+          <motion.div
+            role="status"
+            aria-live="polite"
             initial={{ opacity: 0, y: 50, x: '-50%' }}
             animate={{ opacity: 1, y: 0, x: '-50%' }}
             exit={{ opacity: 0, y: 50, x: '-50%' }}
@@ -961,7 +1004,8 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
 
       <footer className="mt-16 text-center text-text-soft text-xs space-y-2">
         <p>© {new Date().getFullYear()} Fênix Assessoria e Assistência Familiar</p>
-        <p className="opacity-60">Sua segurança e privacidade são nossa prioridade.</p>
+        {/* opacity-60 removido: caía abaixo de 4.5:1 em texto pequeno sobre fundo claro */}
+        <p>Sua segurança e privacidade são nossa prioridade.</p>
       </footer>
 
       <WhatsAppModal 

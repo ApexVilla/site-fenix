@@ -28,9 +28,9 @@
   --color-footer: #0F2D54;
   --color-footer-dark: #0A1F3D;
 
-  /* Premium Shadows */
-  --shadow-premium: 0 10px 30px -10px rgba(27, 79, 138, 0.15), 0 4px 10px -5px rgba(27, 79, 138, 0.1);
-  --shadow-volumetric: 0 40px 80px -20px rgba(27, 79, 138, 0.2), 0 30px 60px -30px rgba(0, 0, 0, 0.15);
+  /* Premium Shadows — sombras discretas em camadas (funerária de luxo evita sombras pesadas/únicas) */
+  --shadow-premium: 0 1px 2px rgba(16, 35, 60, 0.04), 0 6px 16px -8px rgba(27, 79, 138, 0.10), 0 16px 32px -16px rgba(27, 79, 138, 0.12);
+  --shadow-volumetric: 0 2px 4px rgba(16, 35, 60, 0.05), 0 12px 24px -10px rgba(27, 79, 138, 0.14), 0 32px 64px -24px rgba(10, 31, 61, 0.18);
 
   /* Semantic */
   --color-success: #10B981;
@@ -63,6 +63,21 @@ h5,
 h6 {
   font-family: var(--font-serif);
   line-height: 1.2;
+  /* Playfair Display fica mais elegante com tracking levemente negativo em corpos grandes */
+  letter-spacing: -0.015em;
+  /* Evita títulos com uma palavra órfã isolada na última linha; navegadores sem suporte ignoram */
+  text-wrap: balance;
+}
+
+p {
+  /* Evita quebras de linha ruins (poucas palavras órfãs) em parágrafos longos; progressivo */
+  text-wrap: pretty;
+}
+
+/* ===== NÚMEROS TABULARES (preços, telefones) ===== */
+.tabular {
+  font-feature-settings: "tnum" 1, "lnum" 1, "liga" 1;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 /* ===== SCROLLBAR ===== */
@@ -81,6 +96,40 @@ h6 {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-primary-dark);
+}
+
+/* Firefox: sóbrio, sem faixa contrastante chamativa */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primary) var(--color-bg-light);
+}
+
+/* ===== FOCO VISÍVEL (ACESSIBILIDADE) ===== */
+/* :focus-visible em vez de :focus — evita anel de foco em clique de mouse, só aparece via teclado */
+:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+  border-radius: inherit;
+}
+
+/* ===== SKIP LINK (ACESSIBILIDADE) ===== */
+/* Fora da tela por padrão; some visível no topo ao receber foco (Tab). z-index acima da navbar (z-50). */
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 1rem;
+  z-index: 60;
+  background: var(--color-primary);
+  color: white;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0 0 0.5rem 0.5rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus-visible {
+  top: 0;
 }
 
 /* ===== BUTTON SHIMMER EFFECT ===== */
@@ -479,6 +528,17 @@ h6 {
   }
 }
 
+/*
+ * CLASSES SEM USO DETECTADO em src/ (verificado via grep em 19/08/2026).
+ * Não removidas: outros agentes estão editando App.tsx e demais componentes em paralelo
+ * e podem passar a usá-las. Confirmar com `grep -rn "<classe>" src/` antes de excluir.
+ *   .glass-premium, .glass-premium-dark, .hover-lift, .text-gradient,
+ *   .plan-highlight, .step-connector,
+ *   .testimonial-slide-enter, .testimonial-slide-active, .testimonial-slide-exit,
+ *   .btn-gold-shimmer, .animate-wave-slow,
+ *   @keyframes count-up (definido, nunca aplicado a nenhum elemento)
+ */
+
 /* ===== SCROLL PROGRESS BAR ===== */
 .scroll-progress {
   position: fixed;
@@ -492,9 +552,22 @@ h6 {
 }
 
 /* ===== SELECTION ===== */
+/* Tom sóbrio (primary em vez de secondary mais claro) — mais discreto, condizente com marca séria */
 ::selection {
-  background: var(--color-secondary);
+  background: var(--color-primary);
   color: white;
+}
+
+/* ===== CONTRASTE — RODAPÉ (fundo #0F2D54) ===== */
+/* Substituem text-white/40 e text-white/50 usados no rodapé, que falham WCAG AA (< 4.5:1). */
+/* .text-footer-body:  ~8:1 sobre #0F2D54 — para textos secundários do rodapé (endereços, descrições) */
+/* .text-footer-muted: ~6.2:1 sobre #0F2D54 — para textos ainda mais discretos (copyright, legendas) */
+.text-footer-body {
+  color: #B9C6D9;
+}
+
+.text-footer-muted {
+  color: #9FB0C7;
 }
 
 /* ===== 3D SERVICES CAROUSEL ===== */
@@ -528,8 +601,29 @@ h6 {
   left: calc(50% - (var(--w) / 2));
   z-index: 2;
   transform-style: preserve-3d;
-  transform: perspective(var(--perspective)) rotateX(var(--rotateX)) rotateY(0deg);
   will-change: transform;
+  /* Rotação automática agora é 100% CSS (composta na GPU) — sem rAF/JS escrevendo style.transform a cada quadro */
+  animation: services-3d-spin 40s linear infinite;
+}
+
+/* Gira de 0 a 360deg mantendo a mesma perspective()/rotateX() usadas no estado estático */
+@keyframes services-3d-spin {
+  from {
+    transform: perspective(var(--perspective)) rotateX(var(--rotateX)) rotateY(0deg);
+  }
+  to {
+    transform: perspective(var(--perspective)) rotateX(var(--rotateX)) rotateY(360deg);
+  }
+}
+
+/* Usada durante o arraste manual: pausa a animação sem perder o estado (retomável) */
+.services-3d-inner--paused {
+  animation-play-state: paused;
+}
+
+/* Usada quando o JS assume o controle total (arraste/botões) e passa a escrever style.transform diretamente */
+.services-3d-inner--manual {
+  animation: none;
 }
 
 .services-3d-card {
@@ -599,5 +693,10 @@ h6 {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  /* Além de encurtar a duração (regra acima), pausa explicitamente o giro automático do carrossel 3D */
+  .services-3d-inner {
+    animation-play-state: paused;
   }
 }
