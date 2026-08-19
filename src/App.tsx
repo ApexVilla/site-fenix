@@ -347,7 +347,13 @@ const Hero = () => {
           <BadgeCheck size={14} className="text-gold-light shrink-0" aria-hidden="true" />
           Atendimento humanizado 24h · Todas as religiões
         </span>
-        <motion.h1 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }} className="text-[1.9rem] sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5.25rem] font-serif text-white leading-[1.06] tracking-[-0.02em] text-balance mb-6">
+        {/* Os atrasos aqui são curtos de propósito. O texto do hero é o elemento
+            de LCP: enquanto ele está em opacity 0, o Google conta como página
+            ainda não carregada. Medido no site publicado, a cascata antiga
+            (0,4s / 0,6s / 0,8s) empurrava o LCP em cerca de 1,4s sobre a foto,
+            que já estava pronta. O escalonamento continua visível — só que em
+            centésimos, não em meios segundos. */}
+        <motion.h1 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.7 }} className="text-[1.9rem] sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5.25rem] font-serif text-white leading-[1.06] tracking-[-0.02em] text-balance mb-6">
           Apoio completo nos momentos mais <strong className="text-gold font-normal italic">difíceis</strong>.
         </motion.h1>
 
@@ -355,17 +361,17 @@ const Hero = () => {
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.9, delay: 0.4 }}
+          transition={{ duration: 0.6, delay: 0.12 }}
           className="font-serif italic text-gold-light text-lg sm:text-2xl md:text-[1.75rem] tracking-wide mb-8 drop-shadow-[0_2px_14px_rgba(0,0,0,0.75)]"
         >
           “Sua amiga certa nas horas incertas”
         </motion.p>
 
-        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.6 }} className="text-sm sm:text-base md:text-xl text-white font-normal drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] max-w-3xl mx-auto mb-12 leading-relaxed text-pretty">
+        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }} className="text-sm sm:text-base md:text-xl text-white font-normal drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] max-w-3xl mx-auto mb-12 leading-relaxed text-pretty">
           Planos funerários a partir de <strong className="text-gold-light font-semibold">R$ 53 por mês</strong>, com até 7 dependentes e assistência 24 horas em Goiás. Sua família protegida por quem cuida de famílias goianas há mais de 20 anos.
         </motion.p>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.8 }} className="flex flex-col sm:flex-row items-center justify-center gap-5 mb-10">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.28 }} className="flex flex-col sm:flex-row items-center justify-center gap-5 mb-10">
           <a 
             href="#plans" 
             className="w-full sm:w-auto px-10 py-5 rounded-2xl bg-white text-primary border border-white/20 font-bold hover:bg-gradient-to-r hover:from-gold hover:to-gold-light hover:text-primary-dark hover:border-gold-light transition-all duration-500 shadow-[0_10px_30px_rgba(255,255,255,0.15)] hover:shadow-[0_10px_30px_rgba(201,169,110,0.35)] btn-shimmer flex items-center justify-center gap-3 group active:scale-95"
@@ -383,8 +389,8 @@ const Hero = () => {
             visible: {
               opacity: 1,
               transition: {
-                delayChildren: 1.2,
-                staggerChildren: 0.2
+                delayChildren: 0.4,
+                staggerChildren: 0.12
               }
             }
           }}
@@ -1088,6 +1094,7 @@ const Coverage = () => {
   ];
 
   const innerRef = React.useRef<HTMLDivElement>(null);
+  const sectionRef = React.useRef<HTMLElement>(null);
   const rotationY = React.useRef(0);
   const isDragging = React.useRef(false);
   const isManual = React.useRef(false);
@@ -1103,6 +1110,25 @@ const Coverage = () => {
      O JavaScript só assume o transform quando o usuário toma o controle
      (arraste ou setas); a partir daí a classe --manual desliga a animação. */
   const SPIN_DURATION_MS = 40000;
+
+  /* O anel só gira enquanto está na tela. Sem isto a animação roda o tempo
+     inteiro — inclusive com a seção fora de vista, e mesmo com a aba em segundo
+     plano —, o que num celular é bateria gasta para desenhar o que ninguém está
+     vendo. Pausar não perde o ângulo: `animation-play-state: paused` congela o
+     currentTime que o arraste manual usa para retomar de onde parou. */
+  useEffect(() => {
+    const anel = innerRef.current;
+    const secao = sectionRef.current;
+    if (!anel || !secao) return;
+    // Observa a seção, não o anel: o anel vive num contexto 3D e a caixa que ele
+    // reporta ao observador não corresponde ao que está de fato visível.
+    const observador = new IntersectionObserver(
+      ([entrada]) => anel.classList.toggle('services-3d-inner--paused', !entrada.isIntersecting),
+      { rootMargin: '150px' },
+    );
+    observador.observe(secao);
+    return () => observador.disconnect();
+  }, []);
 
   const applyTransform = () => {
     if (innerRef.current) {
@@ -1152,7 +1178,7 @@ const Coverage = () => {
   };
 
   return (
-    <section id="coverage" className="py-12 md:py-24 services-3d-section overflow-hidden select-none">
+    <section ref={sectionRef} id="coverage" className="py-12 md:py-24 services-3d-section overflow-hidden select-none">
       <div className="max-w-7xl mx-auto px-5 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-14">
           <FadeIn>
@@ -1386,7 +1412,10 @@ const Contact = () => {
                 <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0"><Phone size={22} /></div>
                 <div>
                   <h3 className="font-bold text-text-main mb-1 text-base">Plantão 24h</h3>
-                  <a href={`tel:${PHONE_E164}`} className="text-text-soft hover:text-primary transition-colors tabular">{PHONE}</a>
+                  {/* py-1 -my-1: sobe a altura tocável para 24px sem mexer no
+                      espaçamento visual. Só o texto dava 19px — abaixo do mínimo
+                      recomendado, e é o telefone do plantão. */}
+                  <a href={`tel:${PHONE_E164}`} className="inline-block py-1 -my-1 text-text-soft hover:text-primary transition-colors tabular">{PHONE}</a>
                 </div>
               </div>
               <div className="flex items-start gap-4">
