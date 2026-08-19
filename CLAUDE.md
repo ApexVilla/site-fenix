@@ -63,7 +63,9 @@ Definido em `src/index.css` via `@theme` do Tailwind 4 (não há `tailwind.confi
 
 ### Deploy e SEO
 
-- Deploy primário: Vercel (`vercel.json`); `public/.htaccess` e `public/_redirects` cobrem Apache/Netlify.
+- **Deploy real: `npm run build`.** O container `fenix-web` (nginx) monta `/root/apexvilla/sites/fenix/dist` como raiz e fica atrás do Traefik, que termina o TLS; o Cloudflare está na frente. Não há passo de publicação — terminou o build, está no ar. A configuração do servidor é `/root/apexvilla/deploy/fenix/nginx/default.conf` (fora deste repositório): cache, gzip e o fallback de SPA.
+- `vercel.json`, `public/.htaccess` e `public/_redirects` **não são lidos por esse nginx** — ficam para uma eventual migração para Vercel/Netlify/Apache. Ao mexer em rota, cache ou redirect, o arquivo que muda o comportamento em produção é o `default.conf`.
+- O nginx não conhece a extensão `.webmanifest` e o `default.conf` ainda não a declara: `/site.webmanifest` sai como `application/octet-stream`. Corrigir com um `location = /site.webmanifest { default_type application/manifest+json; }` — **não** com um bloco `types` dentro do `server`, que substituiria todo o `mime.types` herdado.
 - `public/` é copiado como raiz do site: imagens, `robots.txt`, `sitemap.xml`.
 - O `index.html` traz o SEO base e três blocos JSON-LD: `FuneralHome` (com as unidades como `department`), `WebSite` e `FAQPage`. Ao mudar telefone/endereços/planos, atualizar também o JSON-LD **e** `src/seo.ts`.
 - `public/googlefb49393c2fe5f1d8.html` é a verificação de propriedade do Google Search Console. Ele mora em `public/` de propósito: em `dist/` seria apagado a cada build.
