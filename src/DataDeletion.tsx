@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ShieldAlert, ArrowLeft, Trash2, Phone, Info, FileX, ListOrdered, Clock } from 'lucide-react';
+import { ShieldAlert, ArrowLeft, Trash2, Phone, Info, FileX, ListOrdered, Clock, Smartphone } from 'lucide-react';
+import { PHONE_E164 } from './seo';
 
 interface DataDeletionProps {
   onBack: () => void;
@@ -44,8 +45,8 @@ export default function DataDeletion({ onBack }: DataDeletionProps) {
                 qualquer titular de dados pessoais o direito de solicitar a{' '}
                 <span className="font-semibold text-text-main">eliminação dos dados tratados com base no
                 consentimento</span>, exceto nas hipóteses de conservação previstas em lei. A Fênix Funerária
-                disponibiliza este canal direto para que clientes, dependentes de planos e contatos do WhatsApp
-                possam exercer esse direito de forma simples e objetiva.
+                disponibiliza este canal direto para que clientes, dependentes de planos, contatos do WhatsApp e
+                usuários do aplicativo Fênix Cliente possam exercer esse direito de forma simples e objetiva.
               </p>
             </article>
 
@@ -57,7 +58,9 @@ export default function DataDeletion({ onBack }: DataDeletionProps) {
               <ul className="list-disc pl-5 space-y-2">
                 <li>Histórico de conversas mantidas pelo WhatsApp (Meta / WhatsApp Business);</li>
                 <li>Dados de cadastro em nossos sistemas de atendimento (nome, telefone, e-mail);</li>
-                <li>Registros de atendimento administrativo não vinculados a um contrato de plano em vigor.</li>
+                <li>Registros de atendimento administrativo não vinculados a um contrato de plano em vigor;</li>
+                <li>Conta de acesso ao aplicativo Fênix Cliente (login, e-mail de acesso e sessões) — veja a seção
+                  específica abaixo.</li>
               </ul>
             </article>
 
@@ -90,6 +93,84 @@ export default function DataDeletion({ onBack }: DataDeletionProps) {
                   </p>
                 </li>
               </ol>
+            </article>
+
+            <article id="aplicativo" className="scroll-mt-24">
+              <h2 className="text-xl font-serif font-bold text-text-main flex items-center gap-2 mb-4">
+                <Smartphone size={20} className="text-primary" aria-hidden="true" />
+                Conta do aplicativo Fênix Cliente
+              </h2>
+              <p className="mb-4">
+                Se você usa o aplicativo <span className="font-semibold text-text-main">Fênix Cliente</span> (Android,
+                disponível na Google Play), pode excluir a sua conta de acesso diretamente pelo aplicativo, sem
+                precisar falar com a nossa equipe. Desenvolvedor: Fênix Funerária.
+              </p>
+
+              <h3 className="font-semibold text-text-main mb-2">Pelo próprio aplicativo</h3>
+              <ol className="space-y-4 mt-2 mb-6">
+                <li className="flex items-start gap-3 bg-white p-4 rounded-xl border border-gray-100">
+                  <span aria-hidden="true" className="font-bold text-primary mt-0.5">1.</span>
+                  <p>Abra o aplicativo Fênix Cliente e entre com o seu CPF e a sua senha.</p>
+                </li>
+                <li className="flex items-start gap-3 bg-white p-4 rounded-xl border border-gray-100">
+                  <span aria-hidden="true" className="font-bold text-primary mt-0.5">2.</span>
+                  <p>
+                    Toque em <span className="font-semibold text-text-main">Perfil</span> e, em seguida, em{' '}
+                    <span className="font-semibold text-text-main">«Excluir minha conta do aplicativo»</span>.
+                  </p>
+                </li>
+                <li className="flex items-start gap-3 bg-white p-4 rounded-xl border border-gray-100">
+                  <span aria-hidden="true" className="font-bold text-primary mt-0.5">3.</span>
+                  <p>
+                    Confirme a exclusão digitando a sua senha. A conta é apagada na hora e você é desconectado de
+                    todos os aparelhos.
+                  </p>
+                </li>
+              </ol>
+
+              <h3 className="font-semibold text-text-main mb-2">Se você não consegue entrar no aplicativo</h3>
+              <p className="mb-3">
+                Caso tenha perdido a senha, trocado de e-mail ou não consiga mais acessar o aplicativo, peça a
+                exclusão do acesso pelo WhatsApp/telefone{' '}
+                <a
+                  href={`https://wa.me/${PHONE_E164.replace('+', '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-primary underline underline-offset-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                >
+                  (62) 3283-0202
+                </a>{' '}
+                (plantão 24 horas) ou presencialmente em uma de nossas unidades (Aparecida de Goiânia, Catalão ou
+                Ipameri). Informe o seu <span className="font-semibold text-text-main">CPF</span> e diga que deseja
+                excluir a sua conta do <span className="font-semibold text-text-main">aplicativo Fênix
+                Cliente</span>. Após confirmar a sua identidade, nossa equipe apaga o acesso e responde no prazo da
+                seção «Prazo de resposta».
+              </p>
+
+              <div className="grid sm:grid-cols-2 gap-4 mt-4">
+                <div className="bg-white p-4 rounded-xl border border-gray-100">
+                  <h4 className="font-semibold text-text-main mb-2">O que é apagado</h4>
+                  <ul className="list-disc pl-5 space-y-1">
+                    <li>Seu login no aplicativo (CPF vinculado à conta e senha);</li>
+                    <li>O e-mail de acesso cadastrado no aplicativo;</li>
+                    <li>Todas as sessões ativas e o vínculo com o aparelho;</li>
+                    <li>As preferências guardadas no aparelho (ao desinstalar o aplicativo).</li>
+                  </ul>
+                </div>
+                <div className="bg-primary/5 p-4 rounded-xl border border-primary/10">
+                  <h4 className="font-semibold text-primary mb-2">O que permanece e por quê</h4>
+                  <p className="mb-2">
+                    O contrato do plano, o histórico de pagamentos e os beneficiários cadastrados continuam nos
+                    sistemas da Fênix Funerária, pois são necessários ao cumprimento do contrato e de obrigações
+                    fiscais e regulatórias (art. 7º, II e X, e art. 16 da LGPD). Os registros de acesso (IP,
+                    data/hora) são mantidos pelo prazo legal do Marco Civil da Internet e depois eliminados.
+                  </p>
+                  <p>
+                    Como o plano não é cancelado, você pode recriar o acesso quando quiser pelo{' '}
+                    <span className="font-semibold text-text-main">«Primeiro acesso»</span> do aplicativo.
+                  </p>
+                </div>
+              </div>
             </article>
 
             <article>
@@ -140,7 +221,7 @@ export default function DataDeletion({ onBack }: DataDeletionProps) {
         <footer className="mt-12 pt-8 border-t border-gray-100">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-xs text-text-soft">
             <span>
-              Última atualização: <time dateTime="2026-08-19">19 de agosto de 2026</time>
+              Última atualização: <time dateTime="2026-09-22">22 de setembro de 2026</time>
             </span>
             <span className="font-bold text-primary">Fênix Funerária</span>
           </div>

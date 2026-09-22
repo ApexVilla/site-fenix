@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { FileText, ArrowLeft, BookOpen, AlertCircle, Scale, Shield, ClipboardCheck, Gavel, Copyright, RefreshCw } from 'lucide-react';
+import { FileText, ArrowLeft, BookOpen, AlertCircle, Scale, Shield, ClipboardCheck, Gavel, Copyright, RefreshCw, Smartphone } from 'lucide-react';
 
 interface TermsOfServiceProps {
   onBack: () => void;
@@ -12,10 +12,11 @@ const SECOES = [
   { id: 'inscricao', titulo: '2. Inscrição digital e contratação', icon: ClipboardCheck },
   { id: 'carencia', titulo: '3. Carência e vigência do plano', icon: Shield },
   { id: 'obrigacoes', titulo: '4. Obrigações do usuário', icon: AlertCircle },
-  { id: 'propriedade', titulo: '5. Propriedade intelectual', icon: Copyright },
-  { id: 'responsabilidade', titulo: '6. Limitação de responsabilidade', icon: Scale },
-  { id: 'foro', titulo: '7. Legislação aplicável e foro', icon: Gavel },
-  { id: 'atualizacao', titulo: '8. Atualização destes termos', icon: RefreshCw },
+  { id: 'aplicativo', titulo: '5. Aplicativo Fênix Cliente', icon: Smartphone },
+  { id: 'propriedade', titulo: '6. Propriedade intelectual', icon: Copyright },
+  { id: 'responsabilidade', titulo: '7. Limitação de responsabilidade', icon: Scale },
+  { id: 'foro', titulo: '8. Legislação aplicável e foro', icon: Gavel },
+  { id: 'atualizacao', titulo: '9. Atualização destes termos', icon: RefreshCw },
 ] as const;
 
 export default function TermsOfService({ onBack }: TermsOfServiceProps) {
@@ -47,10 +48,11 @@ export default function TermsOfService({ onBack }: TermsOfServiceProps) {
         <main>
           <p className="text-sm leading-relaxed text-text-soft max-w-prose mb-8">
             Estes Termos de Uso regem o acesso e a utilização do site{' '}
-            <span className="font-semibold text-text-main">fenixfuneraria.com</span>, mantido pela Fênix Funerária,
+            <span className="font-semibold text-text-main">fenixfuneraria.com</span> e do aplicativo{' '}
+            <span className="font-semibold text-text-main">Fênix Cliente</span>, mantidos pela Fênix Funerária,
             empresa com mais de 20 anos de atuação em planos e serviços funerários em Goiás, com autorização de
-            funcionamento do Ministério da Justiça sob o certificado n.º 07/001/98. Ao navegar neste site, você
-            concorda com as condições descritas abaixo.
+            funcionamento do Ministério da Justiça sob o certificado n.º 07/001/98. Ao navegar neste site ou utilizar o
+            aplicativo, você concorda com as condições descritas abaixo.
           </p>
 
           {/* Navegação âncora: facilita o acesso direto a cada seção em um texto mais longo */}
@@ -137,10 +139,78 @@ export default function TermsOfService({ onBack }: TermsOfServiceProps) {
               </p>
             </article>
 
+            <article id="aplicativo" className="scroll-mt-24">
+              <h2 className="text-xl font-serif font-bold text-text-main flex items-center gap-2 mb-4">
+                <Smartphone size={20} className="text-primary" aria-hidden="true" />
+                5. Aplicativo Fênix Cliente
+              </h2>
+              <p className="mb-3">
+                O <span className="font-semibold text-text-main">Fênix Cliente</span> é o aplicativo para Android da
+                Fênix Funerária, disponibilizado na Google Play, por meio do qual o titular ou dependente de um
+                plano consulta o próprio contrato, os beneficiários cadastrados e a situação das parcelas. Ao
+                instalar e usar o aplicativo, você aceita as condições a seguir, além das demais seções destes
+                termos.
+              </p>
+              <ul className="list-disc pl-5 space-y-2">
+                <li>
+                  <span className="font-semibold text-text-main">Quem pode usar:</span> somente o titular ou um
+                  dependente cadastrado em um plano Fênix ou Ônix. O primeiro acesso é feito com o CPF e confirmado
+                  pelo e-mail e pelos 4 últimos dígitos do celular cadastrados no plano; a senha é criada por link
+                  enviado ao e-mail. Se os dados de contato do plano estiverem desatualizados, procure uma de nossas
+                  unidades para corrigi-los antes de criar o acesso.
+                </li>
+                <li>
+                  <span className="font-semibold text-text-main">Credenciais pessoais e intransferíveis:</span> o
+                  CPF, a senha e o aparelho vinculado à conta são de uso exclusivo de quem criou o acesso. Você é
+                  responsável por manter a senha em sigilo, por não compartilhar a conta e por comunicar à Fênix
+                  Funerária qualquer suspeita de uso indevido. Os acessos realizados com as suas credenciais são
+                  considerados feitos por você.
+                </li>
+                <li>
+                  <span className="font-semibold text-text-main">Canal de consulta:</span> as informações exibidas no
+                  aplicativo têm caráter informativo e refletem os registros da Fênix Funerária no momento da
+                  consulta. O aplicativo <span className="font-semibold text-text-main">não substitui o contrato de
+                  adesão assinado</span>, que prevalece em caso de divergência, nem constitui comprovante de
+                  quitação. Não há pagamento dentro do aplicativo: as mensalidades continuam sendo pagas diretamente
+                  com a unidade responsável pelo seu plano.
+                </li>
+                <li>
+                  <span className="font-semibold text-text-main">Disponibilidade:</span> empregamos esforços razoáveis
+                  para manter o aplicativo no ar, mas ele pode ficar indisponível temporariamente por manutenção,
+                  atualização ou fatores externos (conexão de internet, instabilidade de terceiros). A
+                  indisponibilidade do aplicativo não afeta a vigência do plano nem o atendimento pelo plantão 24
+                  horas no telefone <span className="font-semibold text-text-main">(62) 3283-0202</span> e nas
+                  unidades.
+                </li>
+                <li>
+                  <span className="font-semibold text-text-main">Versão e atualizações:</span> o aplicativo exige a
+                  versão do Android indicada na Google Play e pode receber atualizações para correção, segurança
+                  ou novos recursos. Versões antigas podem deixar de funcionar; recomendamos manter o aplicativo
+                  atualizado. A Fênix Funerária pode alterar ou descontinuar funcionalidades a qualquer momento, sem
+                  que isso altere os direitos previstos no contrato de adesão.
+                </li>
+                <li>
+                  <span className="font-semibold text-text-main">Encerramento do acesso:</span> você pode excluir a
+                  sua conta a qualquer momento em Perfil → «Excluir minha conta do aplicativo», confirmando a
+                  senha. A Fênix Funerária pode suspender ou encerrar o acesso em caso de uso indevido, tentativa de
+                  acesso a dados de terceiros, comprometimento de segurança ou término do vínculo com o plano. O
+                  encerramento do acesso apaga apenas as credenciais e sessões do aplicativo — o contrato, os
+                  pagamentos e os beneficiários permanecem registrados, conforme a{' '}
+                  <a href="/privacidad" className="text-primary underline underline-offset-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
+                    Política de Privacidade
+                  </a>{' '}
+                  e a página de{' '}
+                  <a href="/exclusao" className="text-primary underline underline-offset-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
+                    Exclusão de Dados
+                  </a>.
+                </li>
+              </ul>
+            </article>
+
             <article id="propriedade" className="scroll-mt-24">
               <h2 className="text-xl font-serif font-bold text-text-main flex items-center gap-2 mb-4">
                 <Copyright size={20} className="text-primary" aria-hidden="true" />
-                5. Propriedade intelectual
+                6. Propriedade intelectual
               </h2>
               <p>
                 A marca <span className="font-semibold text-text-main">Fênix Funerária</span>, seu logotipo, identidade
@@ -153,13 +223,13 @@ export default function TermsOfService({ onBack }: TermsOfServiceProps) {
             <article id="responsabilidade" className="scroll-mt-24">
               <h2 className="text-xl font-serif font-bold text-text-main flex items-center gap-2 mb-4">
                 <Scale size={20} className="text-primary" aria-hidden="true" />
-                6. Limitação de responsabilidade
+                7. Limitação de responsabilidade
               </h2>
               <p>
                 Empregamos esforços razoáveis para manter as informações deste site atualizadas e corretas, mas elas
                 têm caráter informativo e podem ser alteradas sem aviso prévio. As condições definitivas de cada
                 plano são as constantes no respectivo contrato de adesão. A Fênix Funerária não se responsabiliza por
-                indisponibilidades temporárias do site decorrentes de fatores externos (conexão de internet,
+                indisponibilidades temporárias do site ou do aplicativo Fênix Cliente decorrentes de fatores externos (conexão de internet,
                 manutenção de servidores ou instabilidades de terceiros), nem por decisões tomadas exclusivamente com
                 base em conteúdo informativo do site, sem confirmação junto às nossas unidades.
               </p>
@@ -168,7 +238,7 @@ export default function TermsOfService({ onBack }: TermsOfServiceProps) {
             <article id="foro" className="scroll-mt-24">
               <h2 className="text-xl font-serif font-bold text-text-main flex items-center gap-2 mb-4">
                 <Gavel size={20} className="text-primary" aria-hidden="true" />
-                7. Legislação aplicável e foro
+                8. Legislação aplicável e foro
               </h2>
               <p>
                 Estes Termos de Uso são regidos pela legislação brasileira. Fica eleito o foro da comarca de{' '}
@@ -181,11 +251,11 @@ export default function TermsOfService({ onBack }: TermsOfServiceProps) {
             <article id="atualizacao" className="scroll-mt-24">
               <h2 className="text-xl font-serif font-bold text-text-main flex items-center gap-2 mb-4">
                 <RefreshCw size={20} className="text-primary" aria-hidden="true" />
-                8. Atualização destes termos
+                9. Atualização destes termos
               </h2>
               <p>
                 Estes Termos de Uso podem ser atualizados periodicamente, para refletir mudanças legais, nos planos
-                oferecidos ou na forma de operação do site. A data da última atualização é sempre indicada ao final
+                oferecidos ou na forma de operação do site e do aplicativo. A data da última atualização é sempre indicada ao final
                 desta página. Recomendamos a consulta ocasional deste documento; em caso de dúvidas, entre em
                 contato pelo telefone <span className="font-semibold text-text-main">(62) 3283-0202</span>, disponível
                 em plantão 24 horas.
@@ -197,7 +267,7 @@ export default function TermsOfService({ onBack }: TermsOfServiceProps) {
         <footer className="mt-12 pt-8 border-t border-gray-100">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-xs text-text-soft">
             <span>
-              Última atualização: <time dateTime="2026-08-19">19 de agosto de 2026</time>
+              Última atualização: <time dateTime="2026-09-22">22 de setembro de 2026</time>
             </span>
             <span className="font-bold text-primary">Fênix Funerária</span>
           </div>

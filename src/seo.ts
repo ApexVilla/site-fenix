@@ -46,21 +46,21 @@ export const ROUTES: Record<ViewKey, RouteMeta> = {
     path: '/privacidad',
     title: 'Política de Privacidade | Fênix Funerária',
     description:
-      'Como a Fênix Funerária coleta, usa, armazena e protege os dados pessoais dos titulares e dependentes dos planos funerários, em conformidade com a LGPD.',
+      'Como a Fênix Funerária coleta, usa, armazena e protege os dados pessoais dos titulares e dependentes dos planos funerários, no site e no aplicativo Fênix Cliente, em conformidade com a LGPD.',
     breadcrumb: 'Política de Privacidade',
   },
   terms: {
     path: '/terms',
     title: 'Termos de Uso | Fênix Funerária',
     description:
-      'Termos e condições de uso do site e dos serviços digitais da Fênix Funerária, incluindo a contratação de planos funerários pela inscrição digital.',
+      'Termos e condições de uso do site, do aplicativo Fênix Cliente e dos serviços digitais da Fênix Funerária, incluindo a contratação de planos funerários pela inscrição digital.',
     breadcrumb: 'Termos de Uso',
   },
   deletion: {
     path: '/exclusao',
     title: 'Exclusão de Dados Pessoais | Fênix Funerária',
     description:
-      'Solicite a exclusão dos seus dados pessoais dos sistemas da Fênix Funerária, conforme os direitos garantidos pela Lei Geral de Proteção de Dados (LGPD).',
+      'Solicite a exclusão dos seus dados pessoais e da sua conta do aplicativo Fênix Cliente nos sistemas da Fênix Funerária, conforme os direitos garantidos pela Lei Geral de Proteção de Dados (LGPD).',
     breadcrumb: 'Exclusão de Dados',
     noindex: true,
   },

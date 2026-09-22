@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ShieldCheck, FileText, Lock, Globe, ArrowLeft, Scale, Clock, Share2, MessageCircle, KeyRound } from 'lucide-react';
+import { ShieldCheck, FileText, Lock, Globe, ArrowLeft, Scale, Clock, Share2, MessageCircle, KeyRound, Smartphone } from 'lucide-react';
 
 interface PrivacyPolicyProps {
   onBack: () => void;
@@ -15,7 +15,8 @@ const SECOES = [
   { id: 'retencao', titulo: '5. Por quanto tempo guardamos', icon: Clock },
   { id: 'seguranca', titulo: '6. Segurança da informação', icon: Lock },
   { id: 'whatsapp', titulo: '7. Atendimento pelo WhatsApp', icon: MessageCircle },
-  { id: 'direitos', titulo: '8. Seus direitos e como exercê-los', icon: KeyRound },
+  { id: 'aplicativo', titulo: '8. Aplicativo Fênix Cliente', icon: Smartphone },
+  { id: 'direitos', titulo: '9. Seus direitos e como exercê-los', icon: KeyRound },
 ] as const;
 
 export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
@@ -47,7 +48,8 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
         <main>
           <p className="text-sm leading-relaxed text-text-soft max-w-prose mb-8">
             Esta política explica, de forma clara, como a Fênix Funerária coleta, usa, compartilha e protege os
-            dados pessoais de clientes, dependentes de planos funerários e visitantes do site, em conformidade com a
+            dados pessoais de clientes, dependentes de planos funerários, visitantes do site e usuários do aplicativo
+            Fênix Cliente, em conformidade com a
             Lei n.º 13.709/2018 (Lei Geral de Proteção de Dados — LGPD). Sabemos que muitas pessoas chegam até nós em
             momentos difíceis, por isso tratamos essas informações com o cuidado e a discrição que a situação exige.
           </p>
@@ -186,7 +188,7 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
                 Utilizamos o WhatsApp como canal de atendimento imediato, inclusive no plantão 24 horas pelo
                 telefone (62) 3283-0202. As mensagens trocadas por esse canal seguem os padrões de segurança da
                 plataforma (Meta) e são tratadas apenas para fins de atendimento, orientação sobre planos e suporte
-                a clientes. Caso deseje solicitar a exclusão do histórico dessas conversas, veja a seção 8 abaixo ou
+                a clientes. Caso deseje solicitar a exclusão do histórico dessas conversas, veja a seção 9 abaixo ou
                 acesse nossa página de{' '}
                 <a href="/exclusao" className="text-primary underline underline-offset-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
                   Exclusão de Dados
@@ -194,10 +196,114 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               </p>
             </article>
 
+            <article id="aplicativo" className="scroll-mt-24">
+              <h2 className="text-xl font-serif font-bold text-text-main flex items-center gap-2 mb-4">
+                <Smartphone size={20} className="text-primary" aria-hidden="true" />
+                8. Aplicativo Fênix Cliente
+              </h2>
+              <p className="mb-3">
+                O <span className="font-semibold text-text-main">Fênix Cliente</span> é o aplicativo para Android da
+                Fênix Funerária que permite ao titular ou dependente de um plano consultar o próprio contrato pelo
+                celular. Esta seção descreve, de forma específica, o tratamento de dados realizado por meio dele.
+                Tudo o que não estiver dito aqui segue as demais seções desta política.
+              </p>
+
+              <h3 className="font-semibold text-text-main mt-5 mb-2">8.1. Quem pode usar e como o acesso é criado</h3>
+              <p className="mb-3">
+                A conta de acesso é pessoal e pertence ao titular ou a um dependente já cadastrado no plano. No
+                primeiro acesso, o aplicativo pede apenas o CPF; em seguida, como segundo fator de verificação,
+                solicita o e-mail e os 4 últimos dígitos do celular cadastrados no plano. A senha é criada pelo
+                próprio usuário por meio de um link enviado ao seu e-mail. A partir daí, o login é feito com CPF e
+                senha.
+              </p>
+
+              <h3 className="font-semibold text-text-main mt-5 mb-2">8.2. Dados tratados pelo aplicativo</h3>
+              <ul className="list-disc pl-5 space-y-1.5">
+                <li><span className="font-semibold text-text-main">Identificação e contato:</span> CPF, nome, e-mail e telefone/celular;</li>
+                <li><span className="font-semibold text-text-main">Dados do contrato:</span> plano contratado, número do contrato, parcelas e histórico de pagamentos;</li>
+                <li><span className="font-semibold text-text-main">Beneficiários/dependentes:</span> nome, parentesco e CPF exibido de forma mascarada;</li>
+                <li><span className="font-semibold text-text-main">Identificador do aparelho:</span> um código aleatório gerado pelo próprio aplicativo na instalação, sem relação com o número de série ou com identificadores de publicidade do celular;</li>
+                <li><span className="font-semibold text-text-main">Registros de acesso:</span> endereço IP, identificação do navegador/aparelho (user-agent) e data/hora de cada login;</li>
+                <li><span className="font-semibold text-text-main">Preferências locais:</span> tema (claro/escuro) e opções de notificação, guardadas apenas no aparelho.</li>
+              </ul>
+
+              <h3 className="font-semibold text-text-main mt-5 mb-2">8.3. Para que usamos esses dados</h3>
+              <ul className="list-disc pl-5 space-y-1.5">
+                <li>Confirmar que quem está acessando é o titular ou dependente do plano (CPF, e-mail, celular e senha);</li>
+                <li>Exibir o contrato, os beneficiários e a situação das parcelas para consulta;</li>
+                <li>Proteger a conta contra acessos indevidos e fraudes, por meio do identificador do aparelho e dos registros de acesso;</li>
+                <li>Lembrar as preferências de exibição escolhidas por você no aparelho.</li>
+              </ul>
+              <p className="mt-3">
+                O aplicativo é um canal de <span className="font-semibold text-text-main">consulta</span>: não há
+                pagamento dentro dele. As mensalidades continuam sendo pagas diretamente com a unidade da Fênix
+                Funerária.
+              </p>
+
+              <h3 className="font-semibold text-text-main mt-5 mb-2">8.4. Base legal</h3>
+              <p className="mb-3">
+                Os dados de identificação, de contato e do contrato são tratados para a{' '}
+                <span className="font-semibold text-text-main">execução do contrato</span> do plano funerário (art. 7º,
+                V, da LGPD). O identificador do aparelho e os registros de acesso são tratados com base no{' '}
+                <span className="font-semibold text-text-main">legítimo interesse</span> em garantir a segurança da
+                conta e prevenir fraudes (art. 7º, IX, da LGPD), além do dever de guarda de registros de acesso
+                previsto no Marco Civil da Internet (Lei n.º 12.965/2014, art. 15).
+              </p>
+
+              <h3 className="font-semibold text-text-main mt-5 mb-2">8.5. Armazenamento no aparelho e transmissão</h3>
+              <p className="mb-3">
+                No celular ficam guardados apenas a sessão de login, o identificador do aparelho e as preferências
+                locais (tema e notificações). Os dados do contrato são consultados nos servidores da Fênix
+                Funerária a cada acesso. Toda a comunicação entre o aplicativo e nossos servidores é feita
+                exclusivamente por conexão criptografada (HTTPS).
+              </p>
+
+              <h3 className="font-semibold text-text-main mt-5 mb-2">8.6. O que o aplicativo NÃO coleta</h3>
+              <ul className="list-disc pl-5 space-y-1.5">
+                <li>Localização geográfica;</li>
+                <li>Câmera, fotos, microfone ou arquivos do aparelho;</li>
+                <li>Lista de contatos, agenda ou mensagens;</li>
+                <li>Identificadores de publicidade ou dados para exibição de anúncios;</li>
+                <li>Dados enviados a ferramentas de terceiros de rastreamento ou análise de comportamento (o aplicativo não incorpora esse tipo de SDK).</li>
+              </ul>
+              <p className="mt-3">
+                Os dados do aplicativo não são vendidos nem compartilhados com terceiros para fins de marketing. O
+                compartilhamento se limita às hipóteses da seção 4 desta política.
+              </p>
+
+              <h3 className="font-semibold text-text-main mt-5 mb-2">8.7. Retenção</h3>
+              <p className="mb-3">
+                Os dados de acesso ao aplicativo (login, e-mail de acesso e sessões) são mantidos enquanto a conta
+                existir. Os registros de acesso (IP, user-agent, data/hora) são guardados pelo prazo mínimo de 6
+                meses previsto no Marco Civil da Internet e depois eliminados. Os dados do contrato, dos pagamentos e
+                dos beneficiários seguem os prazos da seção 5, pois pertencem ao plano e não à conta do aplicativo.
+              </p>
+
+              <h3 className="font-semibold text-text-main mt-5 mb-2">8.8. Como excluir a conta do aplicativo</h3>
+              <p className="mb-3">
+                Dentro do aplicativo, acesse <span className="font-semibold text-text-main">Perfil → «Excluir minha
+                conta do aplicativo»</span> e confirme com a sua senha. Isso apaga o seu acesso (login, e-mail de
+                acesso e sessões ativas). O contrato, os pagamentos e os beneficiários permanecem nos sistemas da
+                Fênix Funerária por obrigação contratual, fiscal e regulatória (art. 7º, II e X, e art. 16 da LGPD),
+                e você pode recriar o acesso a qualquer momento pelo «Primeiro acesso». Quem não consegue entrar no
+                aplicativo pode pedir a exclusão do acesso pela nossa página de{' '}
+                <a href="/exclusao" className="text-primary underline underline-offset-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
+                  Exclusão de Dados
+                </a>.
+              </p>
+
+              <h3 className="font-semibold text-text-main mt-5 mb-2">8.9. Contato</h3>
+              <p>
+                Dúvidas sobre o tratamento de dados no aplicativo podem ser enviadas pelo telefone/WhatsApp{' '}
+                <span className="font-semibold text-text-main">(62) 3283-0202</span> ou em qualquer uma de nossas
+                unidades (Aparecida de Goiânia, Catalão e Ipameri).
+              </p>
+            </article>
+
             <article id="direitos" className="scroll-mt-24">
               <h2 className="text-xl font-serif font-bold text-text-main flex items-center gap-2 mb-4">
                 <KeyRound size={20} className="text-primary" aria-hidden="true" />
-                8. Seus direitos e como exercê-los
+                9. Seus direitos e como exercê-los
               </h2>
               <p className="mb-3">
                 Nos termos do art. 18 da LGPD, você, como titular dos dados, tem direito a solicitar, a qualquer
@@ -227,7 +333,7 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
         <footer className="mt-12 pt-8 border-t border-gray-100">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-xs text-text-soft">
             <span>
-              Última atualização: <time dateTime="2026-08-19">19 de agosto de 2026</time>
+              Última atualização: <time dateTime="2026-09-22">22 de setembro de 2026</time>
             </span>
             <span className="font-bold text-primary">Fênix Funerária</span>
           </div>
