@@ -5,7 +5,7 @@ import TermsOfService from '../TermsOfService';
 export const route: RouteMeta = {
   title: 'Termos de Uso | Fênix Funerária',
   description:
-    'Termos e condições de uso do site, do aplicativo Fênix Cliente e dos serviços digitais da Fênix Funerária, incluindo a contratação de planos funerários pela inscrição digital.',
+    'Termos de uso do site, do aplicativo Fênix Cliente e dos serviços digitais da Fênix Funerária, incluindo a Inscrição Digital dos planos.',
   breadcrumb: 'Termos de Uso',
   sitemap: { priority: 0.3, changefreq: 'yearly' },
 };

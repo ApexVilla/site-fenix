@@ -18,7 +18,7 @@ import Contact from '../sections/Contact';
 export const route: RouteMeta = {
   title: 'Plano Funerário em Goiás a partir de R$ 53/mês | Fênix Funerária 24h',
   description:
-    'Plano funerário para toda a família a partir de R$ 53/mês, com até 7 dependentes, translado, sala de velório e atendimento 24 horas. Unidades em Aparecida de Goiânia, Catalão e Ipameri. Mais de 20 anos cuidando de famílias goianas.',
+    'Plano funerário em Goiás a partir de R$ 53/mês, com até 7 dependentes, translado e plantão 24h. Unidades em Aparecida de Goiânia, Catalão e Ipameri.',
   ogDescription:
     'Plano funerário para toda a família a partir de R$ 53/mês, com até 7 dependentes, translado e atendimento 24 horas. Unidades em Aparecida de Goiânia, Catalão e Ipameri.',
   keywords:

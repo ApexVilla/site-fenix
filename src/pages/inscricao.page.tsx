@@ -5,7 +5,7 @@ import InscricaoDigital from '../InscricaoDigital';
 export const route: RouteMeta = {
   title: 'Inscrição Digital do Plano Funerário | Fênix Funerária',
   description:
-    'Faça a adesão ao plano funerário Fênix ou Ônix pela internet, em poucos minutos. Preencha os dados do titular e dos dependentes e finalize direto pelo WhatsApp, sem sair de casa.',
+    'Adesão ao plano funerário Fênix ou Ônix pela internet: preencha titular e dependentes em poucos minutos e finalize pelo WhatsApp.',
   breadcrumb: 'Inscrição Digital',
   sitemap: { priority: 0.9, changefreq: 'monthly' },
 };

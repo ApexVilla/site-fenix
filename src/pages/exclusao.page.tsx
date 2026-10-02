@@ -7,7 +7,7 @@ import DataDeletion from '../DataDeletion';
 export const route: RouteMeta = {
   title: 'Exclusão de Dados Pessoais | Fênix Funerária',
   description:
-    'Solicite a exclusão dos seus dados pessoais e da sua conta do aplicativo Fênix Cliente nos sistemas da Fênix Funerária, conforme os direitos garantidos pela Lei Geral de Proteção de Dados (LGPD).',
+    'Solicite a exclusão dos seus dados pessoais e da conta do aplicativo Fênix Cliente nos sistemas da Fênix Funerária, conforme a LGPD.',
   breadcrumb: 'Exclusão de Dados',
   noindex: true,
 };
