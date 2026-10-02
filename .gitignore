@@ -9,3 +9,6 @@ coverage/
 
 # Saída do Playwright MCP durante inspeções locais
 .playwright-mcp/
+
+# Código-fonte do plugin do blog (não é saída de build)
+!src/blog/build/
