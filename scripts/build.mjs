@@ -71,7 +71,9 @@ function inlineCss(html) {
   return html.replace(/<link rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/g, (tag, href) => {
     const css = fs.readFileSync(path.join(OUT, href), 'utf8').trim();
     if (css.includes('</style')) return tag;
-    fs.rmSync(path.join(OUT, href));
+    // O arquivo fica no disco: o __vitePreload do Vite ainda o lista como
+    // dependência de import() dinâmicos, e apagá-lo faz esses imports falharem
+    // com 404. Já aplicado pelo <style>, o navegador não o baixa no carregamento.
     return `<style>${css}</style>`;
   });
 }
