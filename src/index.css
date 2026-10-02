@@ -909,6 +909,157 @@ html.js [data-reveal][data-revealed] {
   background: radial-gradient(closest-side, rgba(201, 169, 110, 0.05), rgba(201, 169, 110, 0.03) 45%, transparent);
 }
 
+/* ----- Atmosfera do hero ------------------------------------------------
+   Tudo sóbrio: movimentos de 20 a 60 segundos, opacidades baixas. Só
+   `transform` e `opacity` são animados (compositor), e nada disso esconde o
+   título — o LCP continua sendo pintado no primeiro quadro. Com "reduzir
+   movimento" as camadas ficam paradas (ou somem, no caso das faíscas). */
+
+/* Raios de luz saindo do ponto mais claro do céu, atrás do título. */
+.hero-rays {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 160vmax;
+  height: 160vmax;
+  margin: -80vmax 0 0 -80vmax;
+  background: repeating-conic-gradient(from 0deg at 50% 50%,
+    rgba(255, 244, 220, 0.055) 0deg 4deg,
+    transparent 4deg 18deg);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0, 0, 0, 0.5) 22%, transparent 48%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0, 0, 0, 0.5) 22%, transparent 48%);
+  opacity: 0.9;
+}
+
+/* Névoa: faixas largas e macias que atravessam o céu. */
+.hero-mist {
+  position: absolute;
+  left: -50%;
+  width: 200%;
+  border-radius: 50%;
+}
+.hero-mist--far {
+  top: 18%;
+  height: 38%;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 255, 255, 0.07), transparent 70%);
+}
+.hero-mist--near {
+  top: 52%;
+  height: 46%;
+  background: radial-gradient(ellipse 45% 50% at 40% 50%, rgba(212, 185, 127, 0.07), transparent 70%);
+}
+
+/* Luz que segue o ponteiro (ativada pelo JS só no desktop). */
+.hero-pointer-light {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  background: radial-gradient(520px circle at var(--hero-mx, 50%) var(--hero-my, 40%),
+    rgba(255, 236, 200, 0.10), transparent 60%);
+}
+.hero--lit .hero-pointer-light {
+  opacity: 1;
+}
+
+/* Faíscas douradas subindo devagar. */
+.hero-embers span {
+  position: absolute;
+  bottom: -2%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 222, 170, 0.95), rgba(201, 169, 110, 0.4) 55%, transparent 70%);
+  box-shadow: 0 0 6px rgba(212, 185, 127, 0.55);
+  opacity: 0;
+}
+
+/* "difíceis": dourado em degradê, como luz batendo na palavra. Fica PARADO de
+   propósito: animar o degradê repinta o título a cada quadro (não roda no
+   compositor) e o título é o elemento de LCP — custou ~300 ms de TBT no teste.
+   A cor de base (text-gold) continua lá: sem suporte ao recorte, a palavra só
+   fica dourada, como antes. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hero-gold-word {
+    background: linear-gradient(100deg, #C9A96E 0%, #E9D3A0 45%, #F6E7C1 55%, #C9A96E 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    /* o itálico não perde a ponta do último "s", sem afastar o ponto final */
+    padding-right: 0.08em;
+    margin-right: -0.08em;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-kenburns {
+    animation: hero-kenburns 38s ease-in-out infinite alternate;
+    transform-origin: 50% 35%;
+  }
+  .hero-rays {
+    animation: hero-rays-turn 90s linear infinite;
+  }
+  .hero-mist--far {
+    animation: hero-mist-drift 48s ease-in-out infinite alternate;
+  }
+  .hero-mist--near {
+    animation: hero-mist-drift 62s ease-in-out infinite alternate-reverse;
+  }
+  .hero-embers span {
+    animation-name: hero-ember-rise;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-fill-mode: backwards;
+  }
+}
+
+/* Celular: metade das faíscas, para não pesar nem distrair. */
+@media (max-width: 767px) {
+  .hero-embers span:nth-child(even) {
+    display: none;
+  }
+  .hero-rays {
+    top: 34%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-embers {
+    display: none;
+  }
+}
+
+/* Profundidade ao rolar: cada camada sobe num ritmo diferente do fundo. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-depth {
+      animation: hero-depth-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 800px;
+    }
+  }
+}
+
+@keyframes hero-kenburns {
+  from { transform: scale(1); }
+  to { transform: scale(1.09) translate3d(0, -1.5%, 0); }
+}
+@keyframes hero-rays-turn {
+  to { transform: rotate(360deg); }
+}
+@keyframes hero-mist-drift {
+  from { transform: translate3d(-8%, 0, 0); }
+  to { transform: translate3d(8%, -4%, 0); }
+}
+@keyframes hero-ember-rise {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  12% { opacity: 0.85; }
+  55% { transform: translate3d(14px, -55vh, 0); }
+  85% { opacity: 0.5; }
+  100% { transform: translate3d(-10px, -105vh, 0); opacity: 0; }
+}
+@keyframes hero-depth-drift {
+  to { transform: translateY(160px); }
+}
+
 /* Selos do hero: entram em cascata (o atraso de cada um vem por style inline). */
 .hero-chip {
   animation: chip-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;

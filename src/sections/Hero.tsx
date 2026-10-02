@@ -1,3 +1,4 @@
+import { useEffect, useRef, type RefObject } from 'react';
 import { ArrowRight, BadgeCheck, Users, MapPin, Landmark } from 'lucide-react';
 import SmartImage from '../SmartImage';
 import { SLOGAN, formatPrice, PLANS } from '../data/site';
@@ -11,21 +12,68 @@ import { SLOGAN, formatPrice, PLANS } from '../data/site';
      pintura que o Google mede. Só o que é pequeno (selos) aparece em cascata;
    - a sombra do texto é `text-shadow`, não `filter: drop-shadow` — mesmo
      desenho, sem o custo de um filtro sobre o elemento de LCP. */
+/* Faíscas douradas que sobem devagar — a fênix da marca, em tom de vela.
+   Posições fixas (nada de Math.random): o HTML do build e o do navegador
+   precisam ser idênticos. [esquerda %, atraso s, duração s, tamanho px] */
+const EMBERS: readonly [number, number, number, number][] = [
+  [8, 0, 17, 3], [17, 6, 21, 2], [26, 11, 19, 4], [34, 3, 23, 2],
+  [43, 14, 18, 3], [52, 8, 22, 2], [61, 1, 20, 3], [69, 12, 24, 2],
+  [77, 5, 18, 4], [85, 9, 21, 2], [92, 2, 19, 3], [48, 16, 25, 2],
+];
+
+/* Luz que acompanha o ponteiro (só desktop, só com movimento liberado).
+   Escreve duas variáveis CSS por quadro; não lê layout, então não força
+   recálculo. Antes do JavaScript chegar o hero já está completo sem ela. */
+function usePointerLight(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (!matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
+    let frame = 0;
+    let x = 50;
+    let y = 40;
+    const onMove = (e: PointerEvent) => {
+      x = (e.clientX / innerWidth) * 100;
+      y = (e.clientY / innerHeight) * 100;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        el.style.setProperty('--hero-mx', `${x}%`);
+        el.style.setProperty('--hero-my', `${y}%`);
+        el.classList.add('hero--lit');
+      });
+    };
+    const onLeave = () => el.classList.remove('hero--lit');
+    el.addEventListener('pointermove', onMove, { passive: true });
+    el.addEventListener('pointerleave', onLeave);
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerleave', onLeave);
+    };
+  }, [ref]);
+}
+
 const Hero = () => {
   const menorPreco = Math.min(...PLANS.map((p) => p.price));
+  const sectionRef = useRef<HTMLElement>(null);
+  usePointerLight(sectionRef);
 
   return (
-    <section id="home" className="relative min-h-screen flex items-center overflow-hidden">
+    <section ref={sectionRef} id="home" className="hero relative min-h-screen flex items-center overflow-hidden">
       {/* Parallax Background — é a imagem de LCP, por isso carrega com prioridade */}
       <div className="hero-parallax-bg absolute inset-0 z-0 will-change-transform">
-        <SmartImage
-          name="assets/hero-bg"
-          alt=""
-          priority
-          sizes="100vw"
-          className="w-full h-[130%]"
-          imgClassName="w-full h-full object-cover object-center"
-        />
+        {/* Zoom lento e contínuo no céu: só transform, roda no compositor. */}
+        <div className="hero-kenburns w-full h-[130%]">
+          <SmartImage
+            name="assets/hero-bg"
+            alt=""
+            priority
+            sizes="100vw"
+            className="w-full h-full"
+            imgClassName="w-full h-full object-cover object-center"
+          />
+        </div>
       </div>
 
       {/* Véu de leitura. A foto de céu é clara justamente no centro, onde fica
@@ -37,7 +85,26 @@ const Hero = () => {
       {/* Reforço só na faixa do texto (contraste AA do título e do slogan). */}
       <div className="hero-veil absolute inset-0 z-[1]" aria-hidden="true" />
 
-      <div className="absolute inset-0 z-[1] overflow-hidden pointer-events-none">
+      {/* Camadas de atmosfera (todas decorativas, só gradientes e transform):
+          raios de luz girando devagar, névoa em duas alturas, luz do ponteiro
+          e faíscas douradas. Cada camada anda num ritmo ao rolar — é isso que
+          dá profundidade. Nada aqui tem filtro nem blend: pintura barata. */}
+      <div className="absolute inset-0 z-[1] overflow-hidden pointer-events-none" aria-hidden="true">
+        <div className="hero-rays" />
+        <div className="hero-mist hero-mist--far" />
+        <div className="hero-mist hero-mist--near" />
+        <div className="hero-pointer-light" />
+        <div className="hero-embers">
+          {EMBERS.map(([left, delay, dur, size], i) => (
+            <span
+              key={i}
+              style={{ left: `${left}%`, width: size, height: size, animationDelay: `${delay}s`, animationDuration: `${dur}s` }}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className="hero-depth absolute inset-0 z-[1] overflow-hidden pointer-events-none">
         {/* Brilhos difusos em gradiente radial. Antes eram círculos com
             `filter: blur(64px)`: sozinhos, atrasavam a primeira pintura em
             cerca de 1 s nos aparelhos sem aceleração gráfica. */}
@@ -57,7 +124,7 @@ const Hero = () => {
           Atendimento humanizado 24h · Todas as religiões
         </span>
         <h1 className="text-[1.9rem] sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5.25rem] font-serif text-white leading-[1.06] tracking-[-0.02em] text-balance mb-6">
-          Apoio completo nos momentos mais <strong className="text-gold font-normal italic">difíceis</strong>.
+          Apoio completo nos momentos mais <strong className="hero-gold-word text-gold font-normal italic">difíceis</strong>.
         </h1>
 
         {/* Slogan da casa — vem do selo oficial da Fênix, não é texto de marketing. */}

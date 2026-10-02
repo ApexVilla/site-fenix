@@ -127,6 +127,7 @@ A home não carrega a biblioteca `motion`; ela só entra no pedaço da Inscriç�
 
 - **Revelação ao rolar**: `<FadeIn>` marca o elemento com `data-reveal`; um script inline no `<head>` (`index.html`) põe `class="js"` no `<html>` e revela cada bloco com `IntersectionObserver`, já sobre o HTML pré-renderizado. Sem JavaScript nada fica escondido.
 - **Hero**: parallax e barra de progresso por animação ligada à rolagem (`animation-timeline: scroll()`), com degradação para estático. O título, o slogan e o parágrafo **não** têm fade — são o elemento de LCP.
+- **Atmosfera do hero** (`.hero-rays`, `.hero-mist`, `.hero-embers`, `.hero-kenburns`, `.hero-pointer-light`): raios de luz, névoa, faíscas douradas e zoom lento no céu, só com `transform`/`opacity` (compositor). A luz que segue o mouse é o único JS (`usePointerLight` em `Hero.tsx`, só desktop). Não anime nada que repinte o `<h1>` (ex.: `background-position` no "difíceis"): ele é o LCP — custou ~300 ms de TBT no teste.
 - **Abertura das nuvens**: o bloco está no HTML, escondido; o mesmo script inline liga a classe `intro-on` na primeira visita da sessão à home e a animação é toda CSS. Não atrasa a pintura nem esconde conteúdo do crawler.
 - **Contadores**: saem no HTML com o valor final (20+, 170.000+, 3); a animação é um enfeite no cliente (`useCounter`).
 - **Carrossel 3D de coberturas**: gira por `@keyframes services-3d-spin`. O JavaScript só assume o `transform` quando o usuário arrasta ou clica nas setas (classe `.services-3d-inner--manual`); o ângulo é retomado pela Web Animations API.
