@@ -8,11 +8,11 @@
  * - `confirmar` registra o que ainda precisa ser validado com o cliente e NUNCA
  *   é exibido. A lista consolidada fica em content/confirmar/faq.md — ao
  *   resolver uma pendência, atualize a resposta, apague o campo e a linha de lá.
- * - As entradas com `home: true` também aparecem na home. Lá o conteúdo existe
- *   ainda como JSON-LD (FAQPage) no index.html e em src/faq.ts: mantenha os
- *   textos em sincronia.
- * - Preços, carência, coberturas e telefones vêm da seção Plans/Units de
- *   src/App.tsx. Não escreva aqui nenhuma regra contratual que não esteja lá.
+ * - As entradas com `home: true` também aparecem na home — seção visível e
+ *   JSON-LD (FAQPage) saem daqui, pelo módulo virtual `virtual:home-faq`
+ *   (vite.config.ts). Não há cópia para manter em sincronia.
+ * - Preços, carência, coberturas e telefones vêm de src/data/site.ts. Não
+ *   escreva aqui nenhuma regra contratual que não esteja lá.
  */
 
 export interface FaqCategory {

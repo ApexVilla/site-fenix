@@ -1,10 +1,14 @@
 @import "tailwindcss";
+/* Lato e Playfair hospedadas no próprio site — gerado por scripts/build-fonts.py */
+@import "./fonts.css";
 
 /* ===== DESIGN SYSTEM ===== */
 @theme {
   /* Typography */
-  --font-sans: "Lato", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Playfair Display", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  /* Os "Fallback" são fontes do sistema com métricas ajustadas (fonts.css): o
+     texto não muda de tamanho quando a fonte de verdade chega (sem CLS). */
+  --font-sans: "Lato", "Lato Fallback", "Lato Fallback Android", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", "Playfair Fallback", "Playfair Fallback Times", "Playfair Fallback Android", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
 
   /* Primary Palette */
   --color-primary: #1B4F8A;
@@ -378,11 +382,52 @@ p {
 }
 
 /* ===== INTRO CLOUD OVERLAY ===== */
+/* A abertura é só CSS. O bloco existe no HTML da home, escondido; um script
+   inline no <head> liga a classe `intro-on` no <html> na primeira visita da
+   sessão (e desliga ~1,7 s depois). Sem a classe — crawler, visita repetida,
+   "reduzir movimento" — nada aparece e o conteúdo fica à vista. */
 .intro-overlay {
+  display: none;
   position: fixed;
   inset: 0;
   z-index: 9999;
   pointer-events: all;
+}
+
+html.intro-on .intro-overlay {
+  display: block;
+}
+
+/* 0–0,8 s: o logo entra. 0,8–1,6 s: o logo some e as nuvens abrem. */
+html.intro-on .intro-logo {
+  animation:
+    intro-logo-in 0.8s cubic-bezier(0.21, 0.47, 0.32, 0.98) both,
+    intro-logo-out 0.6s ease-in 0.8s forwards;
+}
+
+html.intro-on .intro-cloud--top {
+  animation: intro-cloud-up 0.8s cubic-bezier(0.76, 0, 0.24, 1) 0.8s forwards;
+}
+
+html.intro-on .intro-cloud--bottom {
+  animation: intro-cloud-down 0.8s cubic-bezier(0.76, 0, 0.24, 1) 0.8s forwards;
+}
+
+@keyframes intro-logo-in {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes intro-logo-out {
+  to { opacity: 0; transform: translate(-50%, -50%) scale(1.15); }
+}
+
+@keyframes intro-cloud-up {
+  to { transform: translateY(-100%); }
+}
+
+@keyframes intro-cloud-down {
+  to { transform: translateY(100%); }
 }
 
 .intro-cloud {
@@ -407,46 +452,46 @@ p {
   background: linear-gradient(0deg, #0F2D54 20%, #1B4F8A 55%, #2E7DD1 80%, rgba(91, 164, 229, 0.6) 100%);
 }
 
-/* Soft cloud wisps */
+/* Soft cloud wisps — gradiente radial em vez de `filter: blur`: mesmo efeito
+   difuso sem custo de filtro na primeira pintura (a abertura é o que aparece
+   primeiro na primeira visita). */
 .intro-cloud::before,
 .intro-cloud::after {
   content: '';
   position: absolute;
   border-radius: 50%;
-  filter: blur(60px);
-  opacity: 0.5;
 }
 
 .intro-cloud--top::before {
-  width: 500px;
-  height: 200px;
-  background: rgba(255, 255, 255, 0.12);
-  bottom: -50px;
-  left: 10%;
+  width: 620px;
+  height: 320px;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.06), transparent);
+  bottom: -110px;
+  left: calc(10% - 60px);
 }
 
 .intro-cloud--top::after {
-  width: 400px;
-  height: 180px;
-  background: rgba(255, 255, 255, 0.08);
-  bottom: -40px;
-  right: 15%;
+  width: 520px;
+  height: 300px;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.04), transparent);
+  bottom: -100px;
+  right: calc(15% - 60px);
 }
 
 .intro-cloud--bottom::before {
-  width: 500px;
-  height: 200px;
-  background: rgba(255, 255, 255, 0.12);
-  top: -50px;
-  right: 10%;
+  width: 620px;
+  height: 320px;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.06), transparent);
+  top: -110px;
+  right: calc(10% - 60px);
 }
 
 .intro-cloud--bottom::after {
-  width: 400px;
-  height: 180px;
-  background: rgba(255, 255, 255, 0.08);
-  top: -40px;
-  left: 15%;
+  width: 520px;
+  height: 300px;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.04), transparent);
+  top: -100px;
+  left: calc(15% - 60px);
 }
 
 /* Particle dots */
@@ -548,7 +593,21 @@ p {
   height: 3px;
   background: linear-gradient(to right, var(--color-gold), var(--color-gold-light));
   transform-origin: 0%;
+  transform: scaleX(0);
   z-index: 100;
+}
+
+/* A barra acompanha a rolagem por animação ligada ao scroll: zero JavaScript.
+   Navegadores sem suporte simplesmente não mostram a barra. */
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: scroll-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+@keyframes scroll-progress {
+  to { transform: scaleX(1); }
 }
 
 /* ===== SELECTION ===== */
@@ -681,8 +740,289 @@ p {
   }
 }
 
+/* ===== REVELAÇÃO AO ROLAR ===== */
+/* Substitui as animações de entrada que eram feitas por JavaScript. Só esconde
+   quando há JavaScript para revelar (classe `js`, posta por um script inline no
+   <head>): sem ele, e para o buscador, o conteúdo está sempre visível.
+   O observador que marca `data-revealed` também mora naquele script inline —
+   ver index.html e useReveal em src/ui.tsx. */
+html.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.8s cubic-bezier(0.21, 0.47, 0.32, 0.98),
+    transform 0.8s cubic-bezier(0.21, 0.47, 0.32, 0.98);
+}
+
+html.js [data-reveal="scale"] {
+  transform: scale(0.8);
+}
+
+html.js [data-reveal][data-revealed] {
+  opacity: 1;
+  transform: none;
+}
+
+@media print {
+  html.js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ===== HERO ===== */
+/* Parallax ligado à rolagem, sem JavaScript. Onde não há suporte, o hero fica
+   parado — que é também o comportamento para quem pediu menos movimento. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-parallax-bg {
+      animation: hero-bg-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 800px;
+    }
+
+    .hero-parallax-text {
+      animation: hero-text-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 550px;
+    }
+  }
+}
+
+@keyframes hero-bg-drift {
+  to { transform: translateY(300px); }
+}
+
+@keyframes hero-text-drift {
+  to { transform: translateY(-80px); opacity: 0; }
+}
+
+/* Brilhos difusos do hero (substituem círculos com filter: blur). */
+.hero-glow {
+  border-radius: 50%;
+}
+
+.hero-glow--white {
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.03) 45%, transparent);
+}
+
+.hero-glow--gold {
+  background: radial-gradient(closest-side, rgba(201, 169, 110, 0.05), rgba(201, 169, 110, 0.03) 45%, transparent);
+}
+
+/* Selos do hero: entram em cascata (o atraso de cada um vem por style inline). */
+.hero-chip {
+  animation: chip-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes chip-in {
+  from { opacity: 0; transform: translateY(25px) scale(0.9); }
+}
+
+/* ===== ANIMAÇÕES DE ENTRADA ===== */
+/* Todas com `backwards`: valem até terminar e depois soltam o elemento, para
+   não brigar com os efeitos de hover. Nenhuma vai em texto de primeira dobra
+   com opacity 0 — isso atrasaria o LCP. */
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(15px); }
+}
+
+@keyframes rise {
+  from { transform: translateY(20px); }
+}
+
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(-10px); }
+}
+
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-12px); }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(20px) scale(0.95); }
+}
+
+@keyframes xfade {
+  from { opacity: 0; transform: scale(1.05); }
+}
+
+@keyframes float-in {
+  from { opacity: 0; transform: translateX(20px) scale(0.8); }
+}
+
+@keyframes bob {
+  50% { transform: translateY(8px); }
+}
+
+.animate-fade-in { animation: fade-in 0.3s ease-out backwards; }
+.animate-rise-in { animation: rise-in 0.5s ease-out backwards; }
+/* Só deslocamento, sem opacidade: serve para blocos que contêm o título da página. */
+.animate-rise { animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.animate-slide-in { animation: slide-in 0.35s ease-out backwards; }
+.animate-menu-in { animation: menu-in 0.3s ease-out backwards; }
+.animate-pop-in { animation: pop-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.animate-xfade { animation: xfade 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.animate-float-in { animation: float-in 0.5s ease-out 2s backwards; }
+.animate-bob { animation: bob 2.5s ease-in-out infinite; }
+
+/* ===== SANFONA (perguntas frequentes) ===== */
+/* Abre e fecha sem JavaScript medir altura: a linha da grade vai de 0fr a 1fr.
+   O texto fechado continua no HTML (o buscador lê), mas fica fora da leitura
+   de tela e do Tab por `visibility`. Sem JavaScript, tudo aparece aberto. */
+.accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease,
+    visibility 0s linear 0.35s;
+}
+
+.accordion-panel > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.accordion-panel[data-open="true"],
+html:not(.js) .accordion-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* ===== PÁGINAS INTERNAS ===== */
+/* Faixa de título (PageShell): escura como o hero, para a barra do topo
+   começar transparente do mesmo jeito que na home. */
+.page-hero {
+  background:
+    radial-gradient(ellipse 700px 400px at 85% 0%, rgba(91, 164, 229, 0.22), transparent),
+    linear-gradient(160deg, var(--color-footer-dark) 0%, var(--color-footer) 35%, var(--color-primary) 100%);
+  color: white;
+}
+
+/* Texto longo (componente <Prose>): guias, páginas de serviço, posts do blog. */
+.prose-fenix {
+  color: var(--color-text-main);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+
+.prose-fenix > * + * {
+  margin-top: 1.25em;
+}
+
+.prose-fenix h2 {
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  margin-top: 2.2em;
+  margin-bottom: 0.2em;
+  scroll-margin-top: 110px;
+}
+
+.prose-fenix h3 {
+  font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.4rem);
+  margin-top: 1.8em;
+  scroll-margin-top: 110px;
+}
+
+.prose-fenix > :first-child {
+  margin-top: 0;
+}
+
+.prose-fenix p,
+.prose-fenix li {
+  color: #3B4A5C;
+}
+
+.prose-fenix strong {
+  color: var(--color-text-main);
+  font-weight: 700;
+}
+
+.prose-fenix a {
+  color: var(--color-primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: rgba(27, 79, 138, 0.35);
+  text-underline-offset: 3px;
+}
+
+.prose-fenix a:hover {
+  text-decoration-color: currentColor;
+}
+
+.prose-fenix ul,
+.prose-fenix ol {
+  padding-left: 1.4em;
+}
+
+.prose-fenix ul {
+  list-style: disc;
+}
+
+.prose-fenix ol {
+  list-style: decimal;
+}
+
+.prose-fenix li + li {
+  margin-top: 0.5em;
+}
+
+.prose-fenix li::marker {
+  color: var(--color-gold);
+  font-weight: 700;
+}
+
+.prose-fenix blockquote {
+  border-left: 3px solid var(--color-gold);
+  padding: 0.25em 0 0.25em 1.25em;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.15em;
+  color: var(--color-primary);
+}
+
+.prose-fenix hr {
+  border: 0;
+  border-top: 1px solid rgba(27, 79, 138, 0.12);
+  margin: 2.5em 0;
+}
+
+.prose-fenix table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+.prose-fenix th,
+.prose-fenix td {
+  text-align: left;
+  padding: 0.75em 1em;
+  border-bottom: 1px solid rgba(27, 79, 138, 0.12);
+  vertical-align: top;
+}
+
+.prose-fenix th {
+  font-weight: 700;
+  color: var(--color-primary);
+  background: rgba(27, 79, 138, 0.04);
+}
+
 /* ===== ACESSIBILIDADE: MENOS MOVIMENTO ===== */
 @media (prefers-reduced-motion: reduce) {
+  html.js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
   html {
     scroll-behavior: auto;
   }

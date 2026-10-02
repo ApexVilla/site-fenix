@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import { ShieldAlert, ArrowLeft, Trash2, Phone, Info, FileX, ListOrdered, Clock, Smartphone } from 'lucide-react';
 import { PHONE_E164 } from './seo';
 
@@ -10,10 +9,8 @@ interface DataDeletionProps {
 export default function DataDeletion({ onBack }: DataDeletionProps) {
   return (
     <div className="min-h-screen bg-bg-light text-text-main p-6 md:p-12 lg:p-24 flex flex-col items-center">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="max-w-3xl w-full bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-gray-100"
+      <div
+        className="animate-rise max-w-3xl w-full bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-gray-100"
       >
         <button
           onClick={onBack}
@@ -230,7 +227,7 @@ export default function DataDeletion({ onBack }: DataDeletionProps) {
             publicação oficial, para validação final quanto à conformidade com a LGPD e demais normas aplicáveis.
           </p>
         </footer>
-      </motion.div>
+      </div>
     </div>
   );
 }

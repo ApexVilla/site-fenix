@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import WhatsAppModal from './WhatsAppModal';
+import CommercialPartner from './CommercialPartner';
 import { 
   User, MapPin, Phone, Mail, FileText, Calendar, Heart, 
   Trash2, Plus, Send, ChevronLeft, Briefcase, Home, Shield,
@@ -77,7 +78,9 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
     valor_repassado: '150,00',
     dia_vencimento: '10',
     venc_prestacao: '',
-    data_pedido: getTodayDate(),
+    // Preenchida no navegador (efeito abaixo): o HTML desta página é gerado no
+    // build, e a data do build não é a data de quem está preenchendo.
+    data_pedido: '',
     pago_ato: 'Não',
     naturalidade: '',
     nat_cidade: '',
@@ -103,6 +106,8 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
 
   // Load draft
   useEffect(() => {
+    setFormData(prev => ({ ...prev, data_pedido: getTodayDate() }));
+
     const saved = localStorage.getItem('fenix_form_draft');
     if (saved) {
       try {
@@ -367,6 +372,9 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
             </button>
             <h1 className="text-3xl md:text-4xl font-serif text-primary font-bold">Inscrição Digital</h1>
             <p className="text-text-soft">Preencha o formulário abaixo para formalizar seu pedido.</p>
+            <div className="mt-4">
+              <CommercialPartner compact />
+            </div>
           </div>
           <div className="flex flex-col items-end gap-2">
             <div className="flex gap-2">
@@ -1003,7 +1011,7 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
       </AnimatePresence>
 
       <footer className="mt-16 text-center text-text-soft text-xs space-y-2">
-        <p>© {new Date().getFullYear()} Fênix Assessoria e Assistência Familiar</p>
+        <p suppressHydrationWarning>© {new Date().getFullYear()} Fênix Assessoria e Assistência Familiar</p>
         {/* opacity-60 removido: caía abaixo de 4.5:1 em texto pequeno sobre fundo claro */}
         <p>Sua segurança e privacidade são nossa prioridade.</p>
       </footer>

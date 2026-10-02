@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import { motion } from 'motion/react';
+import { createPortal } from 'react-dom';
 import { X, MapPin, MessageSquare, ArrowRight } from 'lucide-react';
+import { UNITS } from './data/site';
 
 interface WhatsAppModalProps {
   isOpen: boolean;
@@ -10,32 +11,21 @@ interface WhatsAppModalProps {
   registrationData?: string; // Pre-formatted message for registration
 }
 
-const UNIT_CONTACTS = [
-  {
-    id: 'aparecida',
-    name: 'Aparecida de Goiânia',
-    role: 'Matriz',
-    number: '556295382038',
-    registrationNumber: '556281611010',
-    color: 'from-primary to-secondary'
-  },
-  {
-    id: 'catalao',
-    name: 'Catalão',
-    role: 'Filial',
-    number: '5564992243622',
-    registrationNumber: '5564992243622',
-    color: 'from-gold to-gold-light'
-  },
-  {
-    id: 'ipameri',
-    name: 'Ipameri',
-    role: 'Filial',
-    number: '5562998285678',
-    registrationNumber: '5562998285678',
-    color: 'from-secondary to-accent'
-  }
-];
+// Os números vêm de src/data/site.ts; aqui só a cor de cada cartão.
+const UNIT_COLORS: Record<string, string> = {
+  aparecida: 'from-primary to-secondary',
+  catalao: 'from-gold to-gold-light',
+  ipameri: 'from-secondary to-accent',
+};
+
+const UNIT_CONTACTS = UNITS.map((u) => ({
+  id: u.id,
+  name: u.city,
+  role: u.label,
+  number: u.whatsapp,
+  registrationNumber: u.whatsappInscricao,
+  color: UNIT_COLORS[u.id],
+}));
 
 const TITLE_ID = 'whatsapp-modal-title';
 
@@ -117,28 +107,21 @@ export default function WhatsAppModal({
     onClose();
   };
 
-  return (
+  // Portal para o <body>: o modal é `position: fixed`, e um ancestral com
+  // transform ou contenção (os blocos que animam ao rolar, por exemplo) o
+  // prenderia à própria caixa em vez de deixá-lo cobrir a tela.
+  return createPortal(
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 pointer-events-auto">
       {/* Backdrop */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        onClick={onClose}
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-      />
+      <div onClick={onClose} className="animate-fade-in absolute inset-0 bg-black/60 backdrop-blur-sm" />
 
       {/* Modal Content */}
-      <motion.div
+      <div
         ref={modalRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={TITLE_ID}
-        initial={{ opacity: 0, scale: 0.95, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        transition={{ type: 'spring', duration: 0.5 }}
-        className="relative w-full max-w-md bg-white rounded-[2.5rem] p-8 shadow-volumetric border border-gray-100 overflow-hidden z-10"
+        className="animate-pop-in relative w-full max-w-md bg-white rounded-[2.5rem] p-8 shadow-volumetric border border-gray-100 overflow-hidden z-10"
       >
         {/* Background glow decorator */}
         <div className="absolute -top-20 -right-20 w-40 h-40 bg-primary/5 rounded-full blur-2xl pointer-events-none" />
@@ -200,7 +183,8 @@ export default function WhatsAppModal({
         <p className="text-xs text-center text-text-soft mt-6 uppercase tracking-wider font-bold">
           Atendimento Funerário 24 Horas
         </p>
-      </motion.div>
-    </div>
+      </div>
+    </div>,
+    document.body,
   );
 }
