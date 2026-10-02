@@ -3,7 +3,7 @@
 Pipeline de imagens da Fênix Funerária.
 
 Lê as artes originais de `design-source/masters/` e gera, dentro de `public/`,
-todos os derivados que o site consome: fotos responsivas (WebP + JPEG),
+todos os derivados que o site consome: fotos responsivas (AVIF + WebP + JPEG),
 logotipo, conjunto completo de favicons/ícones PWA e a imagem de
 compartilhamento social (Open Graph).
 
@@ -11,6 +11,11 @@ Também escreve `src/imagePlaceholders.ts` com miniaturas em base64 usadas
 para o efeito de blur-up enquanto a foto real carrega.
 
 Uso:  python3 scripts/build-images.py
+
+Dependências: Pillow com suporte a WebP e a AVIF. No Pillow anterior ao 11.3 o
+AVIF vem do pacote `pillow-avif-plugin` (`pip install --user pillow-avif-plugin`).
+Sem um codificador AVIF o script para com erro antes de gravar qualquer coisa —
+não gera um conjunto incompleto em silêncio.
 
 Para trocar logo/favicon: substitua os arquivos em design-source/masters/
 e rode o script de novo. Nada mais precisa ser alterado no código.
@@ -22,9 +27,40 @@ import io
 import json
 import os
 import re
-import shutil
+import sys
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+try:
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont, features
+except ImportError:
+    sys.exit("\nERRO: Pillow não está instalado. Rode: pip install --user pillow pillow-avif-plugin")
+
+try:  # Pillow < 11.3 não codifica AVIF sozinho; o plugin registra o formato.
+    import pillow_avif  # noqa: F401
+except ImportError:
+    pass
+
+
+def check_dependencies():
+    """Para tudo, com mensagem clara, se faltar um codificador.
+
+    O <picture> do site lista AVIF, WebP e JPEG. Se um deles não fosse gerado,
+    o catálogo apontaria para arquivos que não existem e a foto sumiria justo
+    nos navegadores mais novos — por isso a checagem vem antes de qualquer
+    gravação.
+    """
+    faltando = []
+    if ".avif" not in Image.registered_extensions():
+        faltando.append(
+            "AVIF — rode: pip install --user pillow-avif-plugin "
+            "(ou atualize o Pillow para 11.3+, que já traz AVIF)"
+        )
+    if not features.check("webp"):
+        faltando.append("WebP — este Pillow foi compilado sem libwebp; reinstale o Pillow")
+    if not features.check("jpg"):
+        faltando.append("JPEG — este Pillow foi compilado sem libjpeg; reinstale o Pillow")
+    if faltando:
+        sys.exit("\nERRO: faltam codificadores de imagem:\n  - " + "\n  - ".join(faltando)
+                 + "\nNenhum arquivo foi gerado.")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MASTERS = os.path.join(ROOT, "design-source", "masters")
@@ -39,26 +75,71 @@ GOLD = (201, 169, 110)
 GOLD_LIGHT = (212, 185, 127)
 
 # ---------------------------------------------------------------------------
-# Fotos: cada master vira WebP + JPEG em várias larguras (srcset)
+# Fotos: cada master vira AVIF + WebP + JPEG em várias larguras (srcset)
 # ---------------------------------------------------------------------------
+# As larguras seguem o espaço que a foto ocupa de verdade na tela (CSS px) vezes
+# a densidade do aparelho — não um número redondo qualquer:
+#
+#   cards de diferenciais e unidades   até ~384 px de largura no desktop e
+#                                      ~372 px no celular
+#       400 -> desktop 1x        600 -> celular 1,5x / tablet em 2 colunas
+#       750 -> celular 2x e 3x, desktop 2x. O Lighthouse mobile pede 412 px x
+#              1,75 = 721 px: com 750 ele recebe o arquivo certo; com 720 o
+#              navegador pularia para o próximo, maior.
+#   foto "family"   568 px no desktop; no celular a caixa tem 500 px de altura
+#                   e a foto quadrada é escalada pela altura (500 px)
+#       500 / 750 / 1024 (1024 = tamanho do master, para desktop 2x)
+#   hero            100vw, master quadrado de 1024 px
+#       640 / 1024 para telas largas, mais o recorte retrato abaixo
+#
+# Nenhuma largura passa do tamanho do master (não se amplia imagem). A maior
+# largura de cada foto sai sem sufixo (`/unidades/catalao.jpg`): é o endereço
+# citado no JSON-LD, no sitemap e no preload, e precisa continuar estável.
+#
 # nome de saída -> (arquivo master, larguras, proporção de corte ou None)
+CARD = [400, 600, 750]
 PHOTOS = {
     "assets/hero-bg":      ("assets/hero-bg.png",      [640, 1024], None),
-    "assets/family":       ("assets/family.png",       [480, 900],  None),
-    "assets/diff_24h":     ("assets/diff_24h.png",     [420, 800],  None),
-    "assets/diff_plans":   ("assets/diff_plans.png",   [420, 800],  None),
-    "assets/diff_religions": ("assets/diff_religions.png", [420, 800], None),
-    "assets/diff_support": ("assets/diff_support.png", [420, 800],  None),
-    "assets/diff_coverage": ("assets/diff_coverage.png", [420, 800], None),
-    "assets/diff_dignity": ("assets/diff_dignity.png", [420, 800],  None),
-    "unidades/aparecida-1": ("aparecida.png",          [480, 900],  4 / 3),
-    "unidades/aparecida-2": ("aparecida 2.png",        [480, 900],  4 / 3),
-    "unidades/catalao":    ("assets/catalao.jpeg",     [480, 900],  4 / 3),
-    "unidades/ipameri":    ("unidades-ipameri",        [480, 900],  4 / 3),
+    "assets/family":       ("assets/family.png",       [500, 750, 1024], None),
+    "assets/diff_24h":     ("assets/diff_24h.png",     CARD, None),
+    "assets/diff_plans":   ("assets/diff_plans.png",   CARD, None),
+    "assets/diff_religions": ("assets/diff_religions.png", CARD, None),
+    "assets/diff_support": ("assets/diff_support.png", CARD, None),
+    "assets/diff_coverage": ("assets/diff_coverage.png", CARD, None),
+    "assets/diff_dignity": ("assets/diff_dignity.png", CARD, None),
+    "unidades/aparecida-1": ("aparecida.png",          CARD, 4 / 3),
+    "unidades/aparecida-2": ("aparecida 2.png",        CARD, 4 / 3),
+    "unidades/catalao":    ("assets/catalao.jpeg",     CARD, 4 / 3),
+    "unidades/ipameri":    ("unidades-ipameri",        CARD, 4 / 3),
 }
 
-WEBP_Q = 80
-JPEG_Q = 82
+# Direção de arte: recorte retrato para telas em pé.
+#
+# O fundo do hero é um master QUADRADO exibido com object-cover numa caixa bem
+# mais alta que larga no celular: o navegador baixava os 1024 px de largura
+# para mostrar só a faixa central. O recorte 9:16 guarda exatamente essa faixa
+# (centro do master, altura inteira — o sol e os raios continuam atrás do
+# título) com pouco mais da metade dos pixels. Como a altura é a mesma do
+# master, o que aparece na tela é idêntico ao que aparecia antes.
+#
+# `media` precisa ser repetido, igual, no <link rel="preload"> do <head>.
+# 2/3 deixa de fora tablets em pé (3:4), que ainda mostram mais que a faixa.
+#
+# nome de saída -> (proporção, larguras, media query)
+PORTRAIT = {
+    "assets/hero-bg": (9 / 16, [432, 576], "(max-aspect-ratio: 2/3)"),
+}
+
+# Qualidades escolhidas comparando, lado a lado e ampliado 2x, cada formato com
+# o master reduzido: é o ponto mais baixo em que ainda não aparece artefato
+# (blocos, halos em borda, pele "lavada"). O JPEG só é entregue a navegadores
+# sem AVIF nem WebP — hoje, praticamente nenhum.
+AVIF_Q = 52
+AVIF_SPEED = 3   # 0 = mais lento/menor, 10 = mais rápido; 3 rende ~5% a menos que o padrão
+WEBP_Q = 75
+JPEG_Q = 78
+
+FORMATS = ("avif", "webp", "jpg")
 
 
 def load_master(name):
@@ -106,37 +187,96 @@ def lqip(img):
     return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
+def save_formats(img, base):
+    """Grava a mesma imagem em AVIF, WebP e JPEG. Devolve {formato: bytes}."""
+    img.save(base + ".avif", "AVIF", quality=AVIF_Q, speed=AVIF_SPEED)
+    img.save(base + ".webp", "WEBP", quality=WEBP_Q, method=6)
+    img.save(base + ".jpg", "JPEG", quality=JPEG_Q, optimize=True, progressive=True)
+    sizes = {}
+    for fmt in FORMATS:
+        path = f"{base}.{fmt}"
+        if not os.path.exists(path) or os.path.getsize(path) == 0:
+            sys.exit(f"\nERRO: {os.path.relpath(path, ROOT)} não foi gravado. Geração interrompida.")
+        sizes[fmt] = os.path.getsize(path)
+    return sizes
+
+
+def build_variant(src, out_name, widths, generated, report):
+    """Gera todas as larguras de um enquadramento e devolve seus metadados."""
+    widths = sorted({min(w, src.width) for w in widths})
+    widest = widths[-1]
+    for w in widths:
+        h = round(src.height * w / src.width)
+        resized = src.resize((w, h), Image.LANCZOS)
+        suffix = "" if w == widest else f"-{w}"
+        base = os.path.join(PUBLIC, out_name + suffix)
+        sizes = save_formats(resized, base)
+        generated.update(f"{base}.{fmt}" for fmt in FORMATS)
+        report.append((out_name + suffix, w, h, sizes))
+    return {
+        "src": f"/{out_name}.jpg",
+        "webp": f"/{out_name}.webp",
+        "avif": f"/{out_name}.avif",
+        "widths": widths,
+        "width": widest,
+        "height": round(src.height * widest / src.width),
+    }
+
+
+def remove_stale(generated):
+    """Apaga derivados de execuções anteriores que saíram do catálogo.
+
+    Só toca em arquivos com o nome de uma foto conhecida (`<foto>-<largura>.ext`
+    ou `<foto>-portrait...`); qualquer outra coisa que alguém tenha posto na
+    pasta fica onde está.
+    """
+    removed = []
+    for out_name in PHOTOS:
+        folder = os.path.join(PUBLIC, os.path.dirname(out_name))
+        stem = re.escape(os.path.basename(out_name))
+        pattern = re.compile(rf"^{stem}(-portrait)?(-\d+)?\.(avif|webp|jpe?g)$")
+        for filename in os.listdir(folder):
+            path = os.path.join(folder, filename)
+            if pattern.match(filename) and path not in generated:
+                os.remove(path)
+                removed.append(os.path.relpath(path, PUBLIC))
+    return removed
+
+
 def build_photos():
     placeholders = {}
-    total = 0
+    generated = set()
+    report = []
     for out_name, (master, widths, ratio) in PHOTOS.items():
-        src = load_master(master).convert("RGB")
-        if ratio:
-            src = crop_to_ratio(src, ratio)
+        full = load_master(master).convert("RGB")
+        src = crop_to_ratio(full, ratio) if ratio else full
 
-        out_dir = os.path.join(PUBLIC, os.path.dirname(out_name))
-        os.makedirs(out_dir, exist_ok=True)
+        os.makedirs(os.path.join(PUBLIC, os.path.dirname(out_name)), exist_ok=True)
 
-        widths = sorted({min(w, src.width) for w in widths})
-        for w in widths:
-            h = round(src.height * w / src.width)
-            resized = src.resize((w, h), Image.LANCZOS)
-            suffix = "" if w == widths[-1] else f"-{w}"
-            base = os.path.join(PUBLIC, out_name + suffix)
-            resized.save(base + ".webp", "WEBP", quality=WEBP_Q, method=6)
-            resized.save(base + ".jpg", "JPEG", quality=JPEG_Q, optimize=True, progressive=True)
-            total += os.path.getsize(base + ".webp") + os.path.getsize(base + ".jpg")
+        meta = build_variant(src, out_name, widths, generated, report)
+        meta["lqip"] = lqip(src)
 
-        widest = widths[-1]
-        placeholders[out_name] = {
-            "src": f"/{out_name}.jpg",
-            "webp": f"/{out_name}.webp",
-            "widths": widths,
-            "width": widest,
-            "height": round(src.height * widest / src.width),
-            "lqip": lqip(src),
-        }
-        print(f"  foto  {out_name:24s} {widths}")
+        if out_name in PORTRAIT:
+            p_ratio, p_widths, media = PORTRAIT[out_name]
+            portrait = build_variant(
+                crop_to_ratio(full, p_ratio), out_name + "-portrait", p_widths, generated, report
+            )
+            portrait["media"] = media
+            meta["portrait"] = portrait
+
+        placeholders[out_name] = meta
+        extra = f" + retrato {meta['portrait']['widths']}" if "portrait" in meta else ""
+        print(f"  foto  {out_name:24s} {meta['widths']}{extra}")
+
+    removed = remove_stale(generated)
+    if removed:
+        print(f"\n  removidos {len(removed)} derivados antigos: " + ", ".join(sorted(removed)))
+
+    print(f"\n  {'arquivo':34s} {'px':>10s} {'avif':>8s} {'webp':>8s} {'jpg':>8s}")
+    for name, w, h, sizes in report:
+        cols = " ".join(f"{sizes[fmt] / 1024:7.1f}K" for fmt in FORMATS)
+        print(f"  {name:34s} {f'{w}x{h}':>10s} {cols}")
+    total = sum(sum(sizes.values()) for *_, sizes in report)
     return placeholders, total
 
 
@@ -361,15 +501,25 @@ def write_placeholders(placeholders, logo_size, version):
     lines = [
         "// GERADO POR scripts/build-images.py — não edite à mão.",
         "// Metadados das imagens: dimensões (evitam layout shift/CLS),",
-        "// srcset responsivo e miniatura base64 para o blur-up.",
+        "// srcset responsivo (AVIF, WebP e JPEG), recorte retrato quando houver",
+        "// e miniatura base64 para o blur-up.",
         "",
-        "export type ImageAsset = {",
+        "/** Um enquadramento da foto, nos três formatos e em várias larguras. */",
+        "export type ImageVariant = {",
+        "  /** JPEG da maior largura — fallback universal e URL citada em SEO */",
         "  src: string;",
         "  webp: string;",
-        "  widths: number[];",
+        "  avif: string;",
+        "  /** Larguras geradas, iguais para os três formatos. A maior não leva sufixo. */",
+        "  widths: readonly number[];",
         "  width: number;",
         "  height: number;",
+        "};",
+        "",
+        "export type ImageAsset = ImageVariant & {",
         "  lqip: string;",
+        "  /** Recorte retrato (direção de arte) servido quando `media` casa */",
+        "  portrait?: ImageVariant & { media: string };",
         "};",
         "",
         "export const IMAGES = {",
@@ -390,6 +540,7 @@ def write_placeholders(placeholders, logo_size, version):
 
 
 def main():
+    check_dependencies()
     print("Gerando imagens a partir de design-source/masters/\n")
     placeholders, photo_bytes = build_photos()
     logo_size = build_logo()
