@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import fs from 'node:fs';
 import path from 'node:path';
 import {defineConfig, transformWithEsbuild, type Plugin} from 'vite';
+import {blogContent} from './src/blog/build/vite-plugin';
 
 /**
  * Módulo virtual `virtual:home-faq`: as perguntas `home: true` da central de
@@ -35,7 +36,9 @@ function homeFaq(): Plugin {
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss(), homeFaq()],
+    // blogContent: posts de content/blog/*.md convertidos em HTML no build
+    // (módulos virtuais virtual:blog-index e virtual:blog-post/<slug>).
+    plugins: [react(), tailwindcss(), homeFaq(), blogContent(__dirname)],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

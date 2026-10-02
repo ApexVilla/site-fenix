@@ -4,15 +4,22 @@
 #
 # Este arquivo começa com "_" e por isso é IGNORADO pelo site.
 #
-# COMO PUBLICAR UM POST NOVO
+# COMO PUBLICAR UM POST NOVO (passo a passo completo em docs/blog.md)
 #   1. Copie este arquivo para content/blog/<slug>.md
 #      (o nome do arquivo é o slug: minúsculo, sem acento, separado por hífen).
 #   2. Preencha todos os campos abaixo e apague estes comentários.
 #   3. Escreva o corpo seguindo o esqueleto no fim do arquivo.
-#   4. Na pasta do projeto, rode:  npm run build
-#      O build gera a página do post. Como o servidor publica a pasta dist/,
-#      terminou o build, o post está no ar. Confira em /blog/<slug>.
-#   5. Faça o commit e o push do arquivo novo.
+#   4. Confira antes de publicar, gerando o site em uma pasta de teste:
+#        FENIX_OUT_DIR=/tmp/fenix-teste npm run build
+#      O build confere o post. Se faltar um campo, a categoria estiver escrita
+#      diferente, a imagem não existir ou sobrar um {{CONFIRMAR}} fora de
+#      comentário, ele para e diz o arquivo e o que corrigir.
+#   5. Para publicar, na pasta de produção rode:  npm run build
+#      O servidor publica a pasta dist/: terminou o build, o post está no ar
+#      em /blog/<slug>. Não é preciso mexer em nenhum outro arquivo: a
+#      listagem do blog, a página da categoria, os "posts relacionados", o
+#      feed RSS (/blog/rss.xml) e o sitemap são refeitos sozinhos.
+#   6. Faça o commit e o push do arquivo novo.
 #
 # Linhas que começam com "#" são comentários do YAML e não aparecem no site.
 # ============================================================================
@@ -47,8 +54,10 @@ category: "Planejamento e planos"
 # Opções atuais:
 #   assets/diff_support    assets/diff_dignity    assets/diff_plans
 #   assets/diff_religions  assets/diff_coverage   assets/diff_24h
-#   assets/family          unidades/aparecida-1
+#   assets/family          unidades/aparecida-1   unidades/aparecida-2
+#   unidades/catalao       unidades/ipameri
 # Para usar uma foto nova, ela precisa antes ser gerada por "npm run images".
+# Se a chave não existir, o build para e mostra a lista das que existem.
 cover: "assets/diff_support"
 
 # Descrição da imagem de capa para leitores de tela e para o Google.
@@ -83,10 +92,12 @@ Regras do corpo:
 - Seções com ## e subseções com ###.
 - De 900 a 1.500 palavras. Frases curtas, parágrafos de 1 a 3 frases.
 - Só Markdown simples: títulos, parágrafos, listas, negrito, links e citação.
-  Sem HTML, sem imagens no corpo, sem tabelas.
+  Sem HTML e sem imagens no corpo (o build recusa), sem tabelas.
 - Palavra-chave principal no primeiro parágrafo e em um ##, sem forçar.
 - De 2 a 5 links internos, sempre começando com "/" (ex.: /planos/comparativo,
   /servicos/translado-funerario, /blog/outro-post, /inscricao, /contato).
+  O build recusa link para um post que não existe e avisa, no fim, de links
+  para páginas que não existem.
 - Posts de urgência começam pelo passo a passo numerado, antes do contexto.
 - O post informa primeiro. A Fênix aparece com naturalidade, mais para o fim.
 - Não escreva a chamada final de contato ou de planos: a página já acrescenta.
@@ -97,6 +108,7 @@ Regras do corpo:
   deixe logo depois do parágrafo um comentário invisível neste formato, em uma
   linha só, e anote a mesma pergunta em content/confirmar/:
   [abre comentário HTML] {{CONFIRMAR: pergunta exata a validar}} [fecha comentário HTML]
+  Todo comentário HTML é retirado no build: não aparece no site.
 -->
 
 Parágrafo de abertura: duas a quatro frases curtas. Diga para quem é o texto e o que a pessoa vai resolver lendo. Use a palavra-chave principal aqui.

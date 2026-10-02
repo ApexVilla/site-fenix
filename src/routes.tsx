@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { crumbsFor, type Crumb, type RouteMeta } from './seo';
+import { crumbsFor, type Crumb, type HeadTag, type RouteMeta } from './seo';
 import type { JsonLd } from './jsonld';
 
 /**
@@ -28,6 +28,17 @@ import type { JsonLd } from './jsonld';
  * Em rota dinâmica, `route` e `jsonLd` são funções de `params`, e o arquivo
  * exporta também `staticPaths()` com a lista de URLs a pré-renderizar.
  * `route(params)` devolve `null` quando o item não existe → página 404.
+ *
+ * Opcionais, para páginas que dependem de conteúdo carregado à parte (blog):
+ *
+ *   export const load = (params) => import(...)   // dados da página
+ *   export const head = (params) => [ ... ]       // tags extras do <head>
+ *   export const dataModules = (params) => [ ... ] // módulos que `load` importa
+ *
+ * `load` termina ANTES de a página ser desenhada — no build e no navegador — e
+ * o resultado chega ao componente por `useRoute().data` e ao `jsonLd` como
+ * segundo argumento. Assim o HTML do build e a hidratação veem o mesmo
+ * conteúdo, sem tela de carregamento.
  */
 
 export type RouteParams = Record<string, string>;
@@ -39,9 +50,18 @@ export interface PageProps {
 export interface PageModule {
   default: ComponentType<PageProps>;
   route: RouteMeta | ((params: RouteParams) => RouteMeta | null);
-  jsonLd?: readonly JsonLd[] | ((params: RouteParams) => readonly JsonLd[]);
+  jsonLd?: readonly JsonLd[] | ((params: RouteParams, data: unknown) => readonly JsonLd[]);
   /** Só em rotas dinâmicas: caminhos completos a pré-renderizar (ex.: "/blog/meu-post") */
   staticPaths?: () => string[] | Promise<string[]>;
+  /** Dados que a página precisa ter em mãos antes de renderizar (ex.: o HTML de um post) */
+  load?: (params: RouteParams) => Promise<unknown>;
+  /** Tags extras do <head>, além das geradas de `route` (ex.: RSS, rel="prev"/"next") */
+  head?: readonly HeadTag[] | ((params: RouteParams) => readonly HeadTag[]);
+  /**
+   * Ids dos módulos que `load` importa. O build os usa para pré-carregar o
+   * pedaço de JavaScript certo junto com o da página, em vez de um após o outro.
+   */
+  dataModules?: (params: RouteParams) => string[];
 }
 
 /** Página já carregada e pronta para renderizar. */
@@ -56,6 +76,12 @@ export interface ResolvedRoute {
   notFound: boolean;
   /** Arquivo de origem — o build usa para achar o chunk e a data do último commit */
   file: string;
+  /** Resultado de `load()` da página, quando ela tem */
+  data?: unknown;
+  /** Tags extras do <head> declaradas pela página */
+  head?: readonly HeadTag[];
+  /** Ver `PageModule.dataModules` */
+  dataModules?: string[];
 }
 
 /**
@@ -156,7 +182,8 @@ export async function resolveRoute(pathname: string): Promise<ResolvedRoute> {
   const meta = typeof mod.route === 'function' ? mod.route(match.params) : mod.route;
   if (!meta) return resolveNotFound();
 
-  const jsonLd = typeof mod.jsonLd === 'function' ? mod.jsonLd(match.params) : (mod.jsonLd ?? []);
+  const data = mod.load ? await mod.load(match.params) : undefined;
+  const jsonLd = typeof mod.jsonLd === 'function' ? mod.jsonLd(match.params, data) : (mod.jsonLd ?? []);
   return {
     path,
     params: match.params,
@@ -166,6 +193,9 @@ export async function resolveRoute(pathname: string): Promise<ResolvedRoute> {
     Component: mod.default,
     notFound: false,
     file: match.entry.file,
+    data,
+    head: typeof mod.head === 'function' ? mod.head(match.params) : mod.head,
+    dataModules: mod.dataModules?.(match.params),
   };
 }
 

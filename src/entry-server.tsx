@@ -9,12 +9,15 @@ import { buildHead, canonicalUrl, headToHtml } from './seo';
  */
 
 export { ALIASES, listStaticPaths };
+export { rssFeed } from './blog/rss';
 
 export interface RenderedPage {
   path: string;
   html: string;
   head: string;
   file: string;
+  /** Módulos de dados da página (ver `PageModule.dataModules`): o build pré-carrega os pedaços deles */
+  dataModules: string[];
   notFound: boolean;
   noindex: boolean;
   sitemap: { loc: string; lastmod?: string; priority?: number; changefreq?: string } | null;
@@ -33,8 +36,9 @@ export async function renderPage(pathname: string): Promise<RenderedPage> {
   return {
     path: route.path,
     html,
-    head: headToHtml(buildHead(route.path, meta, route.jsonLd)),
+    head: headToHtml([...buildHead(route.path, meta, route.jsonLd), ...(route.head ?? [])]),
     file: route.file,
+    dataModules: route.dataModules ?? [],
     notFound: route.notFound,
     noindex: Boolean(meta.noindex),
     sitemap: indexable

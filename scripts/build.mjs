@@ -15,7 +15,9 @@
  *  2. build SSR de src/entry-server.tsx numa pasta temporária;
  *  3. para cada rota de src/pages/, renderiza o HTML e grava
  *     <saída>/<rota>/index.html com o <head> próprio da página;
- *  4. grava 404.html, as cópias dos endereços alternativos e o sitemap.xml.
+ *  4. grava 404.html, as cópias dos endereços alternativos, o feed RSS do blog
+ *     (blog/rss.xml) e o sitemap.xml;
+ *  5. confere os links internos de todas as páginas e avisa dos quebrados.
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -112,6 +114,29 @@ function loaderScript(entry, chunks) {
   );
 }
 
+/**
+ * Links internos (`href="/..."`) que não levam a nenhuma página gerada nem a
+ * um arquivo da saída. `pages` é o mapa caminho → HTML das rotas renderizadas.
+ */
+function brokenLinks(pages, aliases) {
+  const known = new Set([...pages.keys(), ...aliases]);
+  const broken = [];
+  for (const [from, html] of pages) {
+    const body = html.slice(html.indexOf('<div id="root"'));
+    const seen = new Set();
+    for (const [, raw] of body.matchAll(/<a\b[^>]*?\shref="(\/[^"]*)"/g)) {
+      if (raw.startsWith('//')) continue;
+      const target = decodeURI(raw.split(/[?#]/)[0]).replace(/\/+$/, '') || '/';
+      if (seen.has(target) || known.has(target)) continue;
+      seen.add(target);
+      const file = path.join(OUT, target);
+      if (fs.existsSync(file) && fs.statSync(file).isFile()) continue;
+      broken.push({ from, href: raw });
+    }
+  }
+  return broken;
+}
+
 const outputFile = (route) => (route === '/' ? path.join(OUT, 'index.html') : path.join(OUT, route, 'index.html'));
 
 async function main() {
@@ -137,9 +162,18 @@ async function main() {
   const entryFile = '/' + manifest[entryKey].file;
   const entryClosure = staticClosure(manifest, entryKey);
 
-  /** Todos os pedaços de JavaScript de uma página, para baixar em paralelo. */
-  function pageChunks(file) {
+  /**
+   * Todos os pedaços de JavaScript de uma página, para baixar em paralelo.
+   * `dataModules` são os módulos que a página carrega por `load()` (o HTML de
+   * um post do blog, por exemplo): sem eles aqui, o pedaço de dados só seria
+   * pedido depois de o da página chegar — uma ida e volta a mais no 4G.
+   */
+  function pageChunks(file, dataModules = []) {
     const all = new Set([...entryClosure, ...staticClosure(manifest, manifestKey(file))]);
+    for (const id of dataModules) {
+      if (!manifest[id]) throw new Error(`dataModules: o módulo "${id}" (de ${file}) não está no build do cliente.`);
+      staticClosure(manifest, id, all);
+    }
     return [...all].map((k) => '/' + manifest[k].file).filter((f) => f !== entryFile);
   }
 
@@ -151,7 +185,7 @@ async function main() {
     return template
       .replace(/<!--seo:start-->[\s\S]*<!--seo:end-->/, () => rendered.head)
       .replace('<div id="root"><!--app-html--></div>', () => `<div id="root" data-ssr="${rendered.path}">${rendered.html}</div>`)
-      .replace('</body>', () => `  ${loaderScript(entryFile, pageChunks(rendered.file))}\n  </body>`);
+      .replace('</body>', () => `  ${loaderScript(entryFile, pageChunks(rendered.file, rendered.dataModules))}\n  </body>`);
   }
 
   // 3. Rotas
@@ -184,7 +218,11 @@ async function main() {
   writeFile(path.join(OUT, '404.html'), page(notFound));
   console.log('  ✓ /404.html');
 
-  // 4c. Sitemap
+  // 4c. Feed RSS do blog (gerado dos mesmos metadados da listagem)
+  writeFile(path.join(OUT, 'blog', 'rss.xml'), server.rssFeed());
+  console.log('  ✓ /blog/rss.xml');
+
+  // 4d. Sitemap
   sitemap.sort((a, b) => (b.priority ?? 0.5) - (a.priority ?? 0.5) || a.loc.localeCompare(b.loc));
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -207,6 +245,14 @@ async function main() {
   ].join('\n');
   writeFile(path.join(OUT, 'sitemap.xml'), xml);
   console.log(`  ✓ /sitemap.xml  (${sitemap.length} URLs)`);
+
+  // 5. Links internos: um endereço digitado errado num post ou numa página
+  // viraria um 404 silencioso. Só avisa — não derruba o build.
+  const broken = brokenLinks(byPath, Object.keys(server.ALIASES));
+  if (broken.length) {
+    console.warn(`\n⚠ ${broken.length} link(s) interno(s) apontam para uma página que não existe:`);
+    for (const { from, href } of broken) console.warn(`    ${from}  →  ${href}`);
+  }
 
   // O manifesto e o bundle de servidor são ferramentas do build, não do site.
   fs.rmSync(path.join(OUT, '.vite'), { recursive: true, force: true });
