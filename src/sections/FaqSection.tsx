@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { Phone, Plus } from 'lucide-react';
+import { ArrowRight, Phone, Plus } from 'lucide-react';
 import { HOME_FAQ } from 'virtual:home-faq';
 import { FadeIn, SectionLabel, SectionTitle } from '../ui';
 import { PHONE, PHONE_E164 } from '../data/site';
 
 /* As perguntas da home são as entradas `home: true` de src/data/faqCentral.ts
-   (ver o módulo virtual em vite.config.ts). O JSON-LD FAQPage da home sai da
-   mesma lista, em src/pages/index.page.tsx — não há texto duplicado para manter
-   em sincronia. */
+   (ver o módulo virtual em vite.config.ts) — não há texto duplicado para manter
+   em sincronia. A central completa, com busca e o JSON-LD FAQPage das 50
+   perguntas, fica em /perguntas-frequentes. */
 const FaqSection = () => {
   // A primeira pergunta já nasce aberta: mostra de cara que há resposta ali,
   // em vez de uma lista de títulos fechados que parece um índice vazio.
@@ -73,6 +73,13 @@ const FaqSection = () => {
                 );
               })}
             </dl>
+            <a
+              href="/perguntas-frequentes"
+              className="mt-6 inline-flex items-center gap-2 min-h-[48px] font-bold text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-primary"
+            >
+              Ver todas as perguntas
+              <ArrowRight size={18} aria-hidden="true" />
+            </a>
           </FadeIn>
 
         </div>
