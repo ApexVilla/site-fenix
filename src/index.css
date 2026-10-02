@@ -27,6 +27,9 @@
   /* Gold accent */
   --color-gold: #C9A96E;
   --color-gold-light: #D4B97F;
+  /* Dourado escurecido para TEXTO sobre fundo claro: o #C9A96E dá só ~2:1
+     sobre branco; este passa de 5:1 (AA) sem sair da família da marca. */
+  --color-gold-dark: #7A5C1E;
 
   /* Footer */
   --color-footer: #0F2D54;
@@ -108,6 +111,20 @@ p {
   scrollbar-color: var(--color-primary) var(--color-bg-light);
 }
 
+/* ===== LEITOR DE TELA ===== */
+/* Garantia local (o Tailwind também gera .sr-only quando a classe aparece). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
 /* ===== FOCO VISÍVEL (ACESSIBILIDADE) ===== */
 /* :focus-visible em vez de :focus — evita anel de foco em clique de mouse, só aparece via teclado */
 :focus-visible {
@@ -132,8 +149,82 @@ p {
   transition: top 0.2s ease;
 }
 
-.skip-link:focus-visible {
+.skip-link:focus-visible,
+.skip-link:focus {
   top: 0;
+  outline: 3px solid var(--color-gold);
+  outline-offset: 0;
+}
+
+/* Sobre fundo escuro (hero, faixa de título, cartão azul, rodapé) o anel azul
+   some: lá o foco é dourado. */
+.on-dark :focus-visible,
+footer :focus-visible,
+.page-hero :focus-visible {
+  outline-color: var(--color-gold-light);
+}
+
+/* ===== BARRA DE CONTATO DO CELULAR ===== */
+/* "Ligar 24h · WhatsApp" fixa no rodapé da tela até 767 px (componente
+   BarraContato). Ela sai no HTML do build e o espaço dela é reservado aqui, no
+   próprio body: o fim da página (rodapé, último botão) nunca fica por baixo
+   dela, e nada se desloca quando o JavaScript chega — a altura é fixa desde a
+   primeira pintura. No computador ela não existe (fica o botão flutuante). */
+:root {
+  --barra-contato-h: 64px;
+}
+
+.barra-contato {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  body {
+    padding-bottom: calc(var(--barra-contato-h) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .barra-contato {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 90;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: #fff;
+    border-top: 1px solid rgba(27, 79, 138, 0.12);
+    box-shadow: 0 -6px 20px -10px rgba(10, 31, 61, 0.25);
+  }
+
+  .barra-contato__botao {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: none;
+  }
+
+  /* O modal e o menu abertos travam a rolagem; a barra continua acessível. */
+  .barra-contato__botao:focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+}
+
+@media print {
+  .barra-contato {
+    display: none !important;
+  }
+
+  body {
+    padding-bottom: 0 !important;
+  }
 }
 
 /* ===== BUTTON SHIMMER EFFECT ===== */
@@ -797,6 +888,14 @@ html.js [data-reveal][data-revealed] {
   to { transform: translateY(-80px); opacity: 0; }
 }
 
+/* Véu de leitura atrás do texto do hero: escurece só a faixa central, onde
+   ficam o título branco e o slogan dourado, para garantir contraste AA mesmo
+   no trecho mais claro do céu da foto. Gradiente — sem filtro, sem custo de
+   pintura. */
+.hero-veil {
+  background: radial-gradient(ellipse 75% 55% at 50% 50%, rgba(10, 31, 61, 0.42), rgba(10, 31, 61, 0.18) 60%, transparent 85%);
+}
+
 /* Brilhos difusos do hero (substituem círculos com filter: blur). */
 .hero-glow {
   border-radius: 50%;
@@ -1038,5 +1137,27 @@ html:not(.js) .accordion-panel {
   /* Além de encurtar a duração (regra acima), pausa explicitamente o giro automático do carrossel 3D */
   .services-3d-inner {
     animation-play-state: paused;
+  }
+
+  /* Efeitos contínuos e de passagem do mouse: desligados, não só acelerados. */
+  .animate-pulse-ring,
+  .animate-bob,
+  .animate-float,
+  .animate-wave,
+  .animate-wave-slow,
+  .animate-pulse,
+  .intro-particle {
+    animation: none !important;
+  }
+
+  .btn-shimmer::after,
+  .btn-gold-shimmer::after {
+    display: none;
+  }
+
+  .hover-lift:hover,
+  [class*="hover:-translate-y"]:hover,
+  [class*="hover:scale"]:hover {
+    transform: none !important;
   }
 }

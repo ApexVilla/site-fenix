@@ -1,6 +1,5 @@
-import { HOME_FAQ } from 'virtual:home-faq';
 import type { RouteMeta } from '../seo';
-import { faqJsonLd, organizationJsonLd, websiteJsonLd } from '../jsonld';
+import { organizationJsonLd, websiteJsonLd } from '../jsonld';
 import Navbar from '../layout/Navbar';
 import Footer from '../layout/Footer';
 import FloatingContact from '../FloatingContact';
@@ -29,18 +28,19 @@ export const route: RouteMeta = {
   preloadImage: { name: 'assets/hero-bg', sizes: '100vw' },
 };
 
-// Identidade da empresa (com as unidades e os planos), o site e as perguntas da
-// home. Tudo gerado de src/data/site.ts e src/data/faqCentral.ts.
-export const jsonLd = [organizationJsonLd(), websiteJsonLd(), faqJsonLd(HOME_FAQ, '/')];
+// Identidade da empresa (com as unidades e os planos) e o site, gerados de
+// src/data/site.ts. O FAQPage fica só na central /perguntas-frequentes, que tem
+// todas as perguntas — a home não repete o bloco.
+export const jsonLd = [organizationJsonLd(), websiteJsonLd()];
 
 export default function HomePage() {
   return (
     <div className="font-sans text-text-main bg-bg-light">
-      <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
+      {/* O link "pular para o conteúdo" e a barra fixa do celular vêm do App. */}
       <IntroOverlay />
       <Navbar home />
 
-      <main id="conteudo">
+      <main id="conteudo" tabIndex={-1} className="focus:outline-none">
         <Hero />
         <Differentials />
         <Plans />

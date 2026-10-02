@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { RouteContext, registerNavigator, shouldIntercept } from './router';
 import { normalizePath, resolveRoute, type ResolvedRoute } from './routes';
 import { applyHead, buildHead } from './seo';
+import { initAnalytics, track } from './analytics';
+import BarraContato from './components/conversao/BarraContato';
+import { WhatsAppHost } from './components/conversao/WhatsAppLink';
 
 /**
  * Raiz do site: guarda a página atual e troca de página sem recarregar.
@@ -9,10 +12,29 @@ import { applyHead, buildHead } from './seo';
  * As páginas moram em src/pages/ (ver src/routes.tsx). Aqui só há roteamento:
  * interceptar cliques em links internos, reagir ao voltar/avançar do navegador,
  * atualizar as meta tags e cuidar da rolagem.
+ *
+ * Também mora aqui o que é igual em TODAS as páginas, inclusive nas que não
+ * usam o PageShell (inscrição, páginas jurídicas): o link "pular para o
+ * conteúdo", a barra fixa de contato do celular, o seletor de unidade do
+ * WhatsApp e a medição (src/analytics.ts).
  */
 
 /** O que fazer com a rolagem depois que a página nova for desenhada. */
 type ScrollIntent = { hash: string } | 'top' | null;
+
+/**
+ * "Pular para o conteúdo": leva o foco — e não só a rolagem — para o conteúdo
+ * principal. O alvo é `#conteudo`; nas páginas que ainda não têm esse id, vale
+ * o primeiro <main>.
+ */
+function skipToContent(event: React.MouseEvent<HTMLAnchorElement>) {
+  const main = document.getElementById('conteudo') ?? document.querySelector<HTMLElement>('main');
+  if (!main) return;
+  event.preventDefault();
+  if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+  main.focus({ preventScroll: true });
+  main.scrollIntoView({ behavior: 'auto', block: 'start' });
+}
 
 function scrollToHash(hash: string) {
   let target: Element | null = null;
@@ -30,6 +52,10 @@ export default function App({ initial }: { initial: ResolvedRoute }) {
   // Só a navegação mais recente pode trocar a página: num 4G lento, dois
   // cliques seguidos não podem terminar na página do primeiro.
   const latest = useRef(0);
+  // Lido pelo leitor de tela a cada troca de página (vazio no primeiro carregamento).
+  const [announcement, setAnnouncement] = useState('');
+
+  useEffect(() => initAnalytics(), []);
 
   useEffect(() => {
     const show = async (pathname: string, intent: ScrollIntent) => {
@@ -39,6 +65,8 @@ export default function App({ initial }: { initial: ResolvedRoute }) {
       scrollIntent.current = intent;
       applyHead(buildHead(next.path, next.meta, next.jsonLd));
       setCurrent(next);
+      setAnnouncement(next.meta.title);
+      track('page_view', { pagina: next.path, titulo: next.meta.title });
     };
 
     // Caminho que está na tela — o popstate compara com ele.
@@ -98,7 +126,11 @@ export default function App({ initial }: { initial: ResolvedRoute }) {
   const { Component } = current;
   return (
     <RouteContext.Provider value={current}>
+      <a href="#conteudo" className="skip-link" onClick={skipToContent}>Pular para o conteúdo</a>
       <Component key={current.path} params={current.params} />
+      <BarraContato />
+      <WhatsAppHost />
+      <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
     </RouteContext.Provider>
   );
 }

@@ -32,8 +32,10 @@ const Hero = () => {
           o texto — sem escurecer essa faixa, o branco e o dourado perdem
           contraste e o título some no fundo. Escurecer também assenta o tom:
           um azul mais profundo lê como sóbrio, não como banco de imagens. */}
-      <div className="absolute inset-0 bg-primary/25 z-[1]" />
+      <div className="absolute inset-0 bg-primary/25 z-[1]" aria-hidden="true" />
       <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-primary/25 to-primary/75 z-[1]" />
+      {/* Reforço só na faixa do texto (contraste AA do título e do slogan). */}
+      <div className="hero-veil absolute inset-0 z-[1]" aria-hidden="true" />
 
       <div className="absolute inset-0 z-[1] overflow-hidden pointer-events-none">
         {/* Brilhos difusos em gradiente radial. Antes eram círculos com
@@ -72,7 +74,7 @@ const Hero = () => {
             href="#plans"
             className="w-full sm:w-auto px-10 py-5 rounded-2xl bg-white text-primary border border-white/20 font-bold hover:bg-gradient-to-r hover:from-gold hover:to-gold-light hover:text-primary-dark hover:border-gold-light transition-all duration-500 shadow-[0_10px_30px_rgba(255,255,255,0.15)] hover:shadow-[0_10px_30px_rgba(201,169,110,0.35)] btn-shimmer flex items-center justify-center gap-3 group active:scale-95"
           >
-            Conheça Nossos Planos <ArrowRight size={20} className="group-hover:translate-x-1.5 transition-transform" />
+            Conheça Nossos Planos <ArrowRight size={20} className="group-hover:translate-x-1.5 transition-transform" aria-hidden="true" />
           </a>
           <a href="#contact" className="w-full sm:w-auto px-10 py-5 rounded-2xl bg-transparent border-2 border-white/30 text-white font-bold hover:bg-white/10 transition-all flex items-center justify-center gap-2 active:scale-95">
             Fale Conosco
@@ -81,11 +83,11 @@ const Hero = () => {
 
         <div className="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-6 mt-10">
           {[
-            { icon: <Users size={16} className="text-gold-light" />, label: "+170 mil pessoas atendidas" },
-            { icon: <MapPin size={16} className="text-gold-light" />, label: "3 unidades próprias em Goiás" },
+            { icon: <Users size={16} className="text-gold-light" aria-hidden="true" />, label: "+170 mil pessoas atendidas" },
+            { icon: <MapPin size={16} className="text-gold-light" aria-hidden="true" />, label: "3 unidades próprias em Goiás" },
             // Credencial oficial: num setor em que a confiança é tudo, ela vale
             // mais do que qualquer adjetivo — por isso sobe para a primeira dobra.
-            { icon: <Landmark size={16} className="text-gold-light" />, label: "Autorizada pelo Ministério da Justiça" }
+            { icon: <Landmark size={16} className="text-gold-light" aria-hidden="true" />, label: "Autorizada pelo Ministério da Justiça" }
           ].map((item, index) => (
             <div
               key={index}

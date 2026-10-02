@@ -12,11 +12,14 @@ export const route: RouteMeta = {
 
 const LINKS = [
   { name: 'Página inicial', href: '/' },
-  { name: 'Planos funerários', href: '/#plans' },
-  { name: 'Nossas unidades', href: '/#units' },
-  { name: 'Perguntas frequentes', href: '/#faq' },
+  { name: 'Planos funerários', href: '/planos' },
+  { name: 'O que fazer quando alguém falece', href: '/o-que-fazer-quando-alguem-falece' },
+  { name: 'Unidade de Aparecida de Goiânia', href: '/funeraria-aparecida-de-goiania' },
+  { name: 'Unidade de Catalão', href: '/funeraria-catalao' },
+  { name: 'Unidade de Ipameri', href: '/funeraria-ipameri' },
+  { name: 'Perguntas frequentes', href: '/perguntas-frequentes' },
   { name: 'Inscrição Digital', href: '/inscricao' },
-  { name: 'Fale conosco', href: '/#contact' },
+  { name: 'Fale conosco', href: '/contato' },
 ];
 
 export default function NotFoundPage() {

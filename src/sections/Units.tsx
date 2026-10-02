@@ -1,18 +1,26 @@
 import React, { useEffect, useState } from 'react';
-import { MapPin, Phone, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { MapPin, Phone, ArrowRight, ChevronLeft, ChevronRight, Navigation } from 'lucide-react';
 import SmartImage from '../SmartImage';
-import { Crossfade, FadeIn, SectionLabel, SectionTitle } from '../ui';
+import { Crossfade, FadeIn, SectionLabel, SectionTitle, WhatsAppIcon } from '../ui';
 import { UNITS, type Unit } from '../data/site';
+import { UNIT_PATHS } from '../components/conversao/links';
+import { whatsappUrl } from '../components/conversao/whatsapp';
 
-/* As unidades (endereços, telefones, fotos) vêm de src/data/site.ts. */
+/* As unidades (endereços, telefones, fotos) vêm de src/data/site.ts.
+
+   Não há mapa embutido (nem iframe do Google Maps, nem imagem de mapa de
+   terceiros): o botão "Como chegar" é um link que abre o aplicativo de mapas
+   do aparelho — custo zero de carregamento. */
 
 const UnitCard = ({ unit, delay }: { unit: Unit; delay: number; key?: React.Key }) => {
   const [currentIdx, setCurrentIdx] = useState(0);
   const images = unit.images;
 
-  // Alterna as fotos automaticamente quando a unidade tem mais de uma
+  // Alterna as fotos automaticamente quando a unidade tem mais de uma — menos
+  // para quem pediu menos movimento, que troca pelas setas.
   useEffect(() => {
     if (images.length <= 1) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const interval = setInterval(() => {
       setCurrentIdx((prev) => (prev + 1) % images.length);
     }, 4500);
@@ -58,21 +66,23 @@ const UnitCard = ({ unit, delay }: { unit: Unit; delay: number; key?: React.Key 
                   celular, que é de onde vem a maior parte do acesso. */}
               <button
                 onClick={handlePrev}
-                className="absolute left-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/35 hover:bg-black/60 text-white flex items-center justify-center transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 shadow-md backdrop-blur-sm"
+                type="button"
+                className="absolute left-2 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-black/35 hover:bg-black/60 text-white flex items-center justify-center transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 shadow-md backdrop-blur-sm"
                 aria-label={`Ver foto anterior da unidade de ${unit.city}`}
               >
                 <ChevronLeft size={20} aria-hidden="true" />
               </button>
               <button
                 onClick={handleNext}
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/35 hover:bg-black/60 text-white flex items-center justify-center transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 shadow-md backdrop-blur-sm"
+                type="button"
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-black/35 hover:bg-black/60 text-white flex items-center justify-center transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 shadow-md backdrop-blur-sm"
                 aria-label={`Ver próxima foto da unidade de ${unit.city}`}
               >
                 <ChevronRight size={20} aria-hidden="true" />
               </button>
 
               {/* Indicadores de posição */}
-              <div className="absolute bottom-4 right-5 flex gap-1.5 pointer-events-none">
+              <div className="absolute bottom-4 right-5 flex gap-1.5 pointer-events-none" aria-hidden="true">
                 {images.map((_, idx) => (
                   <div
                     key={idx}
@@ -93,25 +103,53 @@ const UnitCard = ({ unit, delay }: { unit: Unit; delay: number; key?: React.Key 
               <a
                 key={p.tel}
                 href={`tel:${p.tel}`}
-                className="flex items-center gap-3 min-h-[44px] -my-1 py-1 rounded-lg text-text-soft hover:text-primary transition-colors"
+                data-evento="clique_telefone"
+                data-unidade={unit.id}
+                data-origem="home-unidades"
+                className="flex items-center gap-3 min-h-[48px] rounded-lg text-text-soft hover:text-primary transition-colors"
               >
                 <Phone size={18} className="text-primary shrink-0" aria-hidden="true" />
                 <span className="text-sm leading-tight">
-                  <span className="block text-[0.65rem] font-black uppercase tracking-[0.14em] text-gold">{p.label}</span>
+                  <span className="block text-[0.65rem] font-black uppercase tracking-[0.14em] text-gold-dark">{p.label}</span>
                   <span className="tabular">{p.display}</span>
                 </span>
               </a>
             ))}
+            <a
+              href={whatsappUrl({ unidade: unit.id, contexto: 'unidade' })}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-evento="clique_whatsapp"
+              data-unidade={unit.id}
+              data-contexto="unidade"
+              data-origem="home-unidades"
+              className="flex items-center gap-3 min-h-[48px] rounded-lg text-text-soft hover:text-primary transition-colors"
+            >
+              <span className="text-primary shrink-0"><WhatsAppIcon size={18} /></span>
+              <span className="text-sm">WhatsApp<span className="sr-only"> da unidade de {unit.city}</span></span>
+            </a>
           </div>
-          <a
-            href={unit.map}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl border border-primary/15 bg-primary/5 text-primary text-sm font-bold hover:bg-primary hover:text-white transition-colors"
-          >
-            Como chegar
-            <ArrowRight size={16} aria-hidden="true" />
-          </a>
+          <div className="grid grid-cols-2 gap-3">
+            <a
+              href={unit.map}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-evento="clique_como_chegar"
+              data-unidade={unit.id}
+              data-origem="home-unidades"
+              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-3 rounded-xl border border-primary/15 bg-primary/5 text-primary text-sm font-bold hover:bg-primary hover:text-white transition-colors"
+            >
+              <Navigation size={16} aria-hidden="true" />
+              Como chegar<span className="sr-only"> à unidade de {unit.city}</span>
+            </a>
+            <a
+              href={UNIT_PATHS[unit.id]}
+              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-3 rounded-xl bg-primary text-white text-sm font-bold hover:bg-primary-dark transition-colors"
+            >
+              Ver a unidade<span className="sr-only"> de {unit.city}</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </div>
     </FadeIn>

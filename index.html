@@ -47,12 +47,17 @@
       2. liga a abertura das nuvens (classe intro-on) na primeira visita da
          sessão à home, e a desliga 1,7 s depois — a animação em si é CSS;
       3. revela os blocos [data-reveal] ao entrarem na tela, já sobre o HTML
-         pré-renderizado, sem esperar o React baixar.
+         pré-renderizado, sem esperar o React baixar;
+      4. guarda os cliques dados antes de o JavaScript do site chegar (quem
+         liga para o plantão não espera a página carregar): src/analytics.ts
+         conta esses cliques assim que carrega.
     -->
     <script>
       (function (d, w) {
         var h = d.documentElement;
         h.classList.add('js');
+        w.__fenixCliques = [];
+        d.addEventListener('click', function (e) { if (w.__fenixCliques) w.__fenixCliques.push(e); }, true);
         try {
           var p = location.pathname;
           if ((p === '/' || p === '/index.html') &&
