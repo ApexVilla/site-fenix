@@ -45,7 +45,7 @@ Nos dois planos da Fênix Funerária, a regra é a mesma:
 - **Serviços funerários:** carência de 90 dias.
 - **Clínicas e dentistas conveniados:** uso liberado logo após o pagamento da primeira mensalidade.
 
-Isso vale tanto para o [Plano Fênix](/planos/plano-fenix), de R$ 53 por mês, quanto para o [Plano Ônix](/planos/plano-onix), de R$ 68 por mês. A adesão é de R$ 150 nos dois casos.
+Isso vale tanto para o [Plano Fênix](/planos/plano-fenix), de R$ 53 por mês, quanto para o [Plano Ametista](/planos/plano-ametista), de R$ 85 por mês. A adesão é de R$ 150 nos dois casos.
 
 <!-- {{CONFIRMAR: A partir de que data os 90 dias de carência são contados: da assinatura do contrato, do pagamento da adesão ou do pagamento da primeira mensalidade?}} -->
 

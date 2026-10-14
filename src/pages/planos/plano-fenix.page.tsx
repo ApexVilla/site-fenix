@@ -67,7 +67,7 @@ export default function PlanoFenix() {
           </p>
           <p>
             Se a distância for maior, fale com o plantão: a equipe explica como fica o trecho que passa do limite. Para quem tem família em
-            cidades mais distantes, o {other.name} cobre todo o estado de Goiás e Brasília.
+            cidades mais distantes, o {other.name} cobre até 380 km rodados.
           </p>
         </>
       }
@@ -75,7 +75,7 @@ export default function PlanoFenix() {
         <>
           <p>
             O {other.name} custa {formatPrice(other.price)} por mês, {priceGap} a mais que o {plan.name}. A adesão e o número de dependentes
-            são os mesmos. O que muda é a cobertura: o translado passa a valer para todo o estado de Goiás e Brasília, e entram itens que o{' '}
+            são os mesmos. O que muda é a cobertura: o translado passa a ser de até 380 km rodados, e entram itens que o{' '}
             {plan.name} não tem:
           </p>
           <ul>

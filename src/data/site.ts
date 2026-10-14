@@ -113,7 +113,7 @@ export const UNITS: readonly Unit[] = [
 /* ========== PLANOS ========== */
 
 export interface Plan {
-  id: 'fenix' | 'onix';
+  id: 'fenix' | 'ametista';
   name: string;
   /** Mensalidade em reais */
   price: number;
@@ -159,21 +159,22 @@ export const PLANS: readonly Plan[] = [
     serviceType: 'Plano de assistência funerária familiar',
   },
   {
-    id: 'onix',
-    name: 'Plano Ônix',
-    price: 68,
+    id: 'ametista',
+    name: 'Plano Ametista',
+    price: 85,
     adesao: 150,
     features: [
       ...COMMON_FEATURES,
-      'Translado todo estado de Goiás e Brasília',
+      'Translado até 380 km rodados',
       'Preparação do corpo (Tanatopraxia/Embalsamamento)',
       'Terno masculino/Roupa feminina',
       'Coroa de Flores',
+      'Kit lanche',
       ...COMMON_TAIL,
     ],
     highlight: true,
     summary:
-      'Plano funerário completo com até 7 dependentes, translado em todo o estado de Goiás e Brasília, preparação do corpo (tanatopraxia), vestuário, coroa de flores e rede de clínicas e dentistas conveniados.',
+      'Plano funerário completo com até 7 dependentes, translado de até 380 km, preparação do corpo (tanatopraxia), vestuário, coroa de flores, kit lanche e rede de clínicas e dentistas conveniados.',
     serviceType: 'Plano de assistência funerária familiar completo',
   },
 ];

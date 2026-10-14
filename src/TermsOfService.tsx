@@ -77,7 +77,7 @@ export default function TermsOfService({ onBack }: TermsOfServiceProps) {
               </h2>
               <p>
                 Este site tem caráter <span className="font-semibold text-text-main">informativo e institucional</span>:
-                apresenta os planos funerários Fênix e Ônix, as unidades de atendimento e os canais de contato da
+                apresenta os planos funerários Fênix e Ametista, as unidades de atendimento e os canais de contato da
                 Fênix Funerária. A navegação pelo site não constitui, por si só, contratação de nenhum serviço. A
                 efetivação da contratação de um plano ocorre exclusivamente mediante o preenchimento da inscrição
                 digital ou o atendimento presencial em uma de nossas unidades (Aparecida de Goiânia, Catalão ou
@@ -92,8 +92,8 @@ export default function TermsOfService({ onBack }: TermsOfServiceProps) {
               </h2>
               <p className="mb-3">
                 O formulário de inscrição digital disponível neste site é um meio de manifestação de interesse e
-                coleta de dados para a formalização da adesão a um dos planos (Fênix, R$ 53/mês, ou Ônix, R$
-                68/mês), sujeito à cobrança de taxa de adesão de R$ 150,00 e à inclusão de até 7 dependentes por
+                coleta de dados para a formalização da adesão a um dos planos (Fênix, R$ 53/mês, ou Ametista, R$
+                85/mês), sujeito à cobrança de taxa de adesão de R$ 150,00 e à inclusão de até 7 dependentes por
                 titular. O envio da inscrição não substitui a análise e a confirmação por nossa equipe, que entrará
                 em contato para concluir o processo de adesão.
               </p>
@@ -109,7 +109,7 @@ export default function TermsOfService({ onBack }: TermsOfServiceProps) {
                 3. Carência e vigência do plano
               </h2>
               <p>
-                Os planos Fênix e Ônix possuem <span className="font-semibold text-text-main">carência de 90 (noventa) dias</span>{' '}
+                Os planos Fênix e Ametista possuem <span className="font-semibold text-text-main">carência de 90 (noventa) dias</span>{' '}
                 contados da data de adesão para a utilização integral dos serviços funerários cobertos, prazo usual
                 no setor e destinado a preservar o equilíbrio financeiro do plano entre todos os associados. As
                 condições completas de cobertura, valores, reajustes e vigência são as definidas no contrato de
@@ -151,7 +151,7 @@ export default function TermsOfService({ onBack }: TermsOfServiceProps) {
               <ul className="list-disc pl-5 space-y-2">
                 <li>
                   <span className="font-semibold text-text-main">Quem pode usar:</span> somente o titular ou um
-                  dependente cadastrado em um plano Fênix ou Ônix. O primeiro acesso é feito com o CPF e confirmado
+                  dependente cadastrado em um plano Fênix ou Ametista. O primeiro acesso é feito com o CPF e confirmado
                   pelo e-mail e pelos 4 últimos dígitos do celular cadastrados no plano; a senha é criada por link
                   enviado ao e-mail. Se os dados de contato do plano estiverem desatualizados, procure uma de nossas
                   unidades para corrigi-los antes de criar o acesso.

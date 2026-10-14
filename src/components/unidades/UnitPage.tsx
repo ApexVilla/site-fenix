@@ -137,7 +137,7 @@ export default function UnitPage({ id }: { id: UnitId }) {
           <>
             <h2>Sala de velório em {unit.city}</h2>
             <p>
-              Os planos Fênix e Ônix incluem sala de velório em Aparecida de Goiânia/Goiânia, além de velas, flores ornamentais, castiçais, suporte e paramentos para a cerimônia.
+              Os planos Fênix e Ametista incluem sala de velório em Aparecida de Goiânia/Goiânia, além de velas, flores ornamentais, castiçais, suporte e paramentos para a cerimônia.
             </p>
             <p>
               O horário do velório é combinado com a família no atendimento. Para saber a disponibilidade da sala, fale com o plantão. Veja mais em{' '}
@@ -151,7 +151,7 @@ export default function UnitPage({ id }: { id: UnitId }) {
           <>
             <h2>Velório em {unit.city}</h2>
             <p>
-              A sala de velório que consta nos planos Fênix e Ônix fica em Aparecida de Goiânia/Goiânia. Para velórios em {unit.city}, fale com o plantão da unidade. A equipe informa
+              A sala de velório que consta nos planos Fênix e Ametista fica em Aparecida de Goiânia/Goiânia. Para velórios em {unit.city}, fale com o plantão da unidade. A equipe informa
               os locais disponíveis e ajuda a família a organizar a despedida.
             </p>
             <p>

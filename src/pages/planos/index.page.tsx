@@ -17,15 +17,15 @@ import {
 } from '../../components/planos/planData';
 
 const fenix = getPlan('fenix');
-const onix = getPlan('onix');
+const ametista = getPlan('ametista');
 const cheapest = PLANS.reduce((a, b) => (b.price < a.price ? b : a));
 const priciest = PLANS.reduce((a, b) => (b.price > a.price ? b : a));
 /** Itens que estão nos dois planos, na ordem de site.ts */
-const common = fenix.features.filter((f) => onix.features.includes(f));
+const common = fenix.features.filter((f) => ametista.features.includes(f));
 
 export const route: RouteMeta = {
   title: 'Planos funerários em Goiás: preços e coberturas | Fênix',
-  description: `Planos funerários em Goiás a partir de ${formatPrice(cheapest.price)} por mês, com até 7 dependentes, translado e descontos em clínicas. Compare o Plano Fênix e o Plano Ônix.`,
+  description: `Planos funerários em Goiás a partir de ${formatPrice(cheapest.price)} por mês, com até 7 dependentes, translado e descontos em clínicas. Compare o Plano Fênix e o Plano Ametista.`,
   breadcrumb: 'Planos',
   sitemap: { priority: 0.9, changefreq: 'monthly' },
   keywords:
@@ -39,7 +39,7 @@ const FAQ: readonly PageFaq[] = [
   },
   {
     question: 'O preço do plano muda conforme o número de dependentes?',
-    answer: `Não, até o limite do plano: a mensalidade de ${formatPrice(fenix.price)} (${fenix.name}) ou de ${formatPrice(onix.price)} (${onix.name}) cobre o titular e até 7 dependentes.\n\nSe a sua família tem mais de 7 pessoas, fale com a unidade antes de contratar. As condições para incluir mais gente estão no contrato, e a equipe confirma em poucos minutos.`,
+    answer: `Não, até o limite do plano: a mensalidade de ${formatPrice(fenix.price)} (${fenix.name}) ou de ${formatPrice(ametista.price)} (${ametista.name}) cobre o titular e até 7 dependentes.\n\nSe a sua família tem mais de 7 pessoas, fale com a unidade antes de contratar. As condições para incluir mais gente estão no contrato, e a equipe confirma em poucos minutos.`,
   },
   {
     question: 'Plano funerário é a mesma coisa que seguro de vida ou plano de saúde?',
@@ -57,7 +57,7 @@ export default function Planos() {
     <PageShell
       eyebrow="Prevenção e cuidado"
       title="Planos funerários em Goiás para toda a família"
-      lead={`Dois planos, uma mensalidade para o titular e até 7 dependentes. O ${fenix.name} custa ${formatPrice(fenix.price)} por mês e o ${onix.name}, ${formatPrice(onix.price)} por mês.`}
+      lead={`Dois planos, uma mensalidade para o titular e até 7 dependentes. O ${fenix.name} custa ${formatPrice(fenix.price)} por mês e o ${ametista.name}, ${formatPrice(ametista.price)} por mês.`}
       cta={false}
     >
       <div className="space-y-14 md:space-y-20">
@@ -76,7 +76,7 @@ export default function Planos() {
         {/* ===== OS DOIS PLANOS ===== */}
         <section aria-labelledby="os-planos" className="scroll-mt-28">
           <h2 id="os-planos" className={`${H2} mb-8`}>
-            Plano funerário mensal: escolha entre Fênix e Ônix
+            Plano funerário mensal: escolha entre Fênix e Ametista
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 max-w-5xl">
             {PLANS.map((plan) => {
@@ -147,7 +147,7 @@ export default function Planos() {
             O que os dois planos incluem
           </h2>
           <p className="text-text-soft max-w-3xl mb-6">
-            Estes itens estão no {fenix.name} e no {onix.name}, do jeito que constam nos planos.
+            Estes itens estão no {fenix.name} e no {ametista.name}, do jeito que constam nos planos.
           </p>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3.5 bg-white rounded-3xl border border-gray-100 shadow-premium p-6 sm:p-8 max-w-5xl">
             {common.map((feature) => (
@@ -163,7 +163,7 @@ export default function Planos() {
           <h2 id="quanto-custa">Quanto custa um plano funerário na Fênix</h2>
           <p>
             O preço do plano funerário é de <strong>{formatPrice(fenix.price)} por mês</strong> no {fenix.name} e de{' '}
-            <strong>{formatPrice(onix.price)} por mês</strong> no {onix.name}. Nos dois, a adesão é de {formatMoney(fenix.adesao)}, um valor do
+            <strong>{formatPrice(ametista.price)} por mês</strong> no {ametista.name}. Nos dois, a adesão é de {formatMoney(fenix.adesao)}, um valor do
             início do contrato, separado da mensalidade.
           </p>
           <p>
@@ -180,8 +180,8 @@ export default function Planos() {
 
           <h2 id="translado">O plano funerário cobre translado?</h2>
           <p>
-            Sim, e é aqui que os planos mais se diferenciam. O {fenix.name} cobre translado de até 280 km. O {onix.name} cobre todo o estado
-            de Goiás e Brasília. Saiba mais em <a href="/servicos/translado-funerario">translado funerário</a>.
+            Sim, e é aqui que os planos mais se diferenciam. O {fenix.name} cobre translado de até 280 km. O {ametista.name} cobre até
+            380 km rodados. Saiba mais em <a href="/servicos/translado-funerario">translado funerário</a>.
           </p>
 
           <h2 id="carencia">Carência e benefícios em vida</h2>

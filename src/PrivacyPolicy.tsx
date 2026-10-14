@@ -75,7 +75,7 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
                 1. Quais dados coletamos
               </h2>
               <p className="mb-3">
-                Para viabilizar a contratação e a prestação dos planos Fênix e Ônix, coletamos dados do titular do
+                Para viabilizar a contratação e a prestação dos planos Fênix e Ametista, coletamos dados do titular do
                 plano e de até 7 dependentes cadastrados, fornecidos por meio da inscrição digital, do atendimento
                 em nossas unidades ou pelo WhatsApp:
               </p>
@@ -123,7 +123,7 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               </h2>
               <p className="mb-3">Tratamos seus dados pessoais com base nas seguintes hipóteses legais previstas no art. 7º da LGPD:</p>
               <ul className="list-disc pl-5 space-y-1.5">
-                <li><span className="font-semibold text-text-main">Execução de contrato:</span> dados necessários para formalizar e administrar a adesão aos planos Fênix e Ônix;</li>
+                <li><span className="font-semibold text-text-main">Execução de contrato:</span> dados necessários para formalizar e administrar a adesão aos planos Fênix e Ametista;</li>
                 <li><span className="font-semibold text-text-main">Cumprimento de obrigação legal ou regulatória:</span> dados exigidos por normas fiscais, sanitárias e pela autorização de funcionamento perante o Ministério da Justiça;</li>
                 <li><span className="font-semibold text-text-main">Consentimento:</span> dado sensível de religião e demais informações fornecidas voluntariamente para personalizar o atendimento, podendo ser retirado a qualquer momento.</li>
               </ul>

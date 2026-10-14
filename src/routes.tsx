@@ -95,6 +95,8 @@ export const ALIASES: Record<string, string> = {
   '/eliminacao': '/exclusao',
   '/exclusao-conta': '/exclusao',
   '/eliminacao-conta': '/exclusao',
+  // O Plano Ônix saiu do site em 14/10/2026; o endereço antigo mostra o Plano Ametista.
+  '/planos/plano-onix': '/planos/plano-ametista',
 };
 
 const modules = import.meta.glob<PageModule>('./pages/**/*.page.tsx');

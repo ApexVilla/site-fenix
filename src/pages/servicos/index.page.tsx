@@ -21,19 +21,19 @@ const SERVICES = [
     name: 'Translado funerário',
     href: '/servicos/translado-funerario',
     text: 'O transporte entre cidades, quando o falecimento acontece em um lugar e a despedida será em outro.',
-    plan: 'Até 280 km no Plano Fênix · todo Goiás e Brasília no Plano Ônix',
+    plan: 'Até 280 km no Plano Fênix · até 380 km no Plano Ametista',
   },
   {
     name: 'Tanatopraxia',
     href: '/servicos/tanatopraxia',
     text: 'A preparação do corpo para o velório, que conserva e cuida da aparência.',
-    plan: 'Incluída no Plano Ônix',
+    plan: 'Incluída no Plano Ametista',
   },
   {
     name: 'Sala de velório',
     href: '/servicos/sala-de-velorio',
     text: 'O espaço da despedida em Aparecida de Goiânia/Goiânia, com urna, flores, velas e paramentos.',
-    plan: 'Incluída nos planos Fênix e Ônix',
+    plan: 'Incluída nos planos Fênix e Ametista',
   },
 ] as const;
 
@@ -46,7 +46,7 @@ const FAQ: FaqItem[] = [
   {
     question: 'Como sei quais serviços o meu plano inclui?',
     answer:
-      'A lista de itens de cada plano está nas páginas do Plano Fênix e do Plano Ônix e no seu contrato. Se preferir, ligue para a unidade: a equipe localiza o plano pelo nome completo ou CPF do titular e confirma o que vale para a sua família.',
+      'A lista de itens de cada plano está nas páginas do Plano Fênix e do Plano Ametista e no seu contrato. Se preferir, ligue para a unidade: a equipe localiza o plano pelo nome completo ou CPF do titular e confirma o que vale para a sua família.',
   },
   {
     question: 'Os serviços podem ser acionados de madrugada, no fim de semana ou no feriado?',
@@ -111,7 +111,7 @@ export default function Servicos() {
         <Prose>
           <h2>O que os dois planos incluem</h2>
           <p>
-            Os planos Fênix e Ônix cobrem o serviço funerário do começo ao fim. Nos dois, a família conta com:
+            Os planos Fênix e Ametista cobrem o serviço funerário do começo ao fim. Nos dois, a família conta com:
           </p>
           <ul>
             <li>remoção do corpo e cortejo;</li>
@@ -122,8 +122,8 @@ export default function Servicos() {
             <li>orientação com a documentação, incluindo a certidão de óbito.</li>
           </ul>
           <p>
-            O <a href="/planos/plano-onix">Plano Ônix</a> acrescenta tanatopraxia, terno masculino ou roupa
-            feminina e coroa de flores, e amplia o translado para todo o estado de Goiás e Brasília. No{' '}
+            O <a href="/planos/plano-ametista">Plano Ametista</a> acrescenta tanatopraxia, terno masculino ou roupa
+            feminina, coroa de flores e kit lanche, e amplia o translado para até 380 km rodados. No{' '}
             <a href="/planos/plano-fenix">Plano Fênix</a>, o translado é de até 280 km. Compare os dois no{' '}
             <a href="/planos/comparativo">comparativo dos planos</a>.
           </p>
@@ -162,7 +162,7 @@ export default function Servicos() {
             { label: 'Unidade de Aparecida de Goiânia', hint: 'Matriz', href: UNIT_PATHS.aparecida },
             { label: 'Unidade de Catalão', href: UNIT_PATHS.catalao },
             { label: 'Unidade de Ipameri', href: UNIT_PATHS.ipameri },
-            { label: 'Planos funerários', hint: 'Plano Fênix e Plano Ônix', href: '/planos' },
+            { label: 'Planos funerários', hint: 'Plano Fênix e Plano Ametista', href: '/planos' },
             { label: 'Blog da Fênix', hint: 'Guias sobre velório, documentos e luto', href: '/blog' },
           ]}
         />

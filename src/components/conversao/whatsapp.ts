@@ -3,7 +3,7 @@ import { PLANS, UNITS, formatPrice, type Unit } from '../../data/site';
 /**
  * Links de WhatsApp do site — fonte única.
  *
- *   whatsappUrl({ contexto: 'plano-onix' })
+ *   whatsappUrl({ contexto: 'plano-ametista' })
  *   whatsappUrl({ unidade: 'catalao', contexto: 'unidade' })
  *   whatsappUrl({ unidade: 'ipameri', texto: 'Mensagem escrita pela página' })
  *
@@ -15,14 +15,14 @@ import { PLANS, UNITS, formatPrice, type Unit } from '../../data/site';
 export type UnidadeId = Unit['id'];
 
 /** De onde a pessoa está falando: decide a mensagem que já vai escrita. */
-export type ContextoWhatsApp = 'geral' | 'plano-fenix' | 'plano-onix' | 'urgencia' | 'unidade';
+export type ContextoWhatsApp = 'geral' | 'plano-fenix' | 'plano-ametista' | 'urgencia' | 'unidade';
 
 /** A matriz é o destino padrão quando a pessoa ainda não escolheu unidade. */
 export const UNIDADE_PADRAO: UnidadeId = 'aparecida';
 
 export const unidadePorId = (id: UnidadeId = UNIDADE_PADRAO): Unit => UNITS.find((u) => u.id === id) ?? UNITS[0];
 
-const plano = (id: 'fenix' | 'onix') => {
+const plano = (id: 'fenix' | 'ametista') => {
   const p = PLANS.find((x) => x.id === id)!;
   return `${p.name} (${formatPrice(p.price)}/mês)`;
 };
@@ -32,8 +32,8 @@ export function mensagemWhatsApp(contexto: ContextoWhatsApp = 'geral', unidade?:
   switch (contexto) {
     case 'plano-fenix':
       return `Olá! Vim pelo site da Fênix Funerária e gostaria de uma proposta do ${plano('fenix')}.`;
-    case 'plano-onix':
-      return `Olá! Vim pelo site da Fênix Funerária e gostaria de uma proposta do ${plano('onix')}.`;
+    case 'plano-ametista':
+      return `Olá! Vim pelo site da Fênix Funerária e gostaria de uma proposta do ${plano('ametista')}.`;
     case 'urgencia':
       return 'Olá. Houve um falecimento na família e preciso de atendimento funerário agora.';
     case 'unidade':

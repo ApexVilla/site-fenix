@@ -106,21 +106,21 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     category: 'planos-e-precos',
     question: 'Quanto custa um plano funerário na Fênix?',
     answer:
-      'O Plano Fênix custa R$ 53 por mês e o Plano Ônix, R$ 68 por mês. Nos dois, a adesão é de R$ 150 e uma única mensalidade cobre o titular e até 7 dependentes.\n\nA diferença de valor está na cobertura: o Ônix amplia o translado para todo o estado de Goiás e Brasília e inclui tanatopraxia, roupa e coroa de flores. Se quiser ajuda para escolher, fale com a unidade mais próxima pelo telefone ou WhatsApp.',
-    keywords: ['quanto custa', 'preco', 'valor', 'mensalidade', 'plano barato', 'custo', '53 reais', '68 reais', 'tabela de precos'],
+      'O Plano Fênix custa R$ 53 por mês e o Plano Ametista, R$ 85 por mês. Nos dois, a adesão é de R$ 150 e uma única mensalidade cobre o titular e até 7 dependentes.\n\nA diferença de valor está na cobertura: o Ametista amplia o translado para até 380 km rodados e inclui tanatopraxia, roupa, coroa de flores e kit lanche. Se quiser ajuda para escolher, fale com a unidade mais próxima pelo telefone ou WhatsApp.',
+    keywords: ['quanto custa', 'preco', 'valor', 'mensalidade', 'plano barato', 'custo', '53 reais', '85 reais', 'tabela de precos'],
     links: [
       { label: 'Plano Fênix', href: '/planos/plano-fenix' },
-      { label: 'Plano Ônix', href: '/planos/plano-onix' },
+      { label: 'Plano Ametista', href: '/planos/plano-ametista' },
     ],
     home: true,
   },
   {
-    id: 'diferenca-fenix-onix',
+    id: 'diferenca-fenix-ametista',
     category: 'planos-e-precos',
-    question: 'Qual a diferença entre o Plano Fênix e o Plano Ônix?',
+    question: 'Qual a diferença entre o Plano Fênix e o Plano Ametista?',
     answer:
-      'Os dois têm adesão de R$ 150 e incluem até 7 dependentes. O Plano Fênix, de R$ 53 por mês, cobre translado de até 280 km. O Plano Ônix, de R$ 68 por mês, amplia o translado para todo o estado de Goiás e Brasília e ainda acrescenta preparação do corpo (tanatopraxia), vestuário e coroa de flores.',
-    keywords: ['diferenca', 'comparar planos', 'qual plano escolher', 'fenix ou onix', 'melhor plano', 'comparativo'],
+      'Os dois têm adesão de R$ 150 e incluem até 7 dependentes. O Plano Fênix, de R$ 53 por mês, cobre translado de até 280 km. O Plano Ametista, de R$ 85 por mês, amplia o translado para até 380 km rodados e ainda acrescenta preparação do corpo (tanatopraxia), vestuário, coroa de flores e kit lanche.',
+    keywords: ['diferenca', 'comparar planos', 'qual plano escolher', 'fenix ou ametista', 'melhor plano', 'comparativo'],
     links: [{ label: 'Ver o comparativo completo', href: '/planos/comparativo' }],
     home: true,
   },
@@ -129,11 +129,11 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     category: 'planos-e-precos',
     question: 'O que está incluído no plano funerário?',
     answer:
-      'Os dois planos incluem remoção do corpo, urna (caixão), cortejo, tule, velas, flores ornamentais, castiçais, suporte e paramentos, sala de velório (Aparecida/Goiânia) e translado conforme o plano. Também dão acesso a descontos em clínicas e dentistas conveniados.\n\nO Plano Ônix acrescenta a preparação do corpo (tanatopraxia), terno masculino ou roupa feminina e coroa de flores. Se tiver dúvida sobre algum item que não aparece nessa lista, confirme com a unidade antes de contratar.',
+      'Os dois planos incluem remoção do corpo, urna (caixão), cortejo, tule, velas, flores ornamentais, castiçais, suporte e paramentos, sala de velório (Aparecida/Goiânia) e translado conforme o plano. Também dão acesso a descontos em clínicas e dentistas conveniados.\n\nO Plano Ametista acrescenta a preparação do corpo (tanatopraxia), terno masculino ou roupa feminina e coroa de flores. Se tiver dúvida sobre algum item que não aparece nessa lista, confirme com a unidade antes de contratar.',
     keywords: ['o que cobre', 'cobertura', 'itens do plano', 'caixao', 'urna', 'flores', 'velas', 'o que inclui', 'servicos'],
     links: [
       { label: 'Plano Fênix', href: '/planos/plano-fenix' },
-      { label: 'Plano Ônix', href: '/planos/plano-onix' },
+      { label: 'Plano Ametista', href: '/planos/plano-ametista' },
     ],
     confirmar:
       'O que significa o item "Invol" da lista de coberturas (invólucro?) e como descrevê-lo ao público? Existe lista oficial do que NÃO está coberto?',
@@ -143,7 +143,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     category: 'planos-e-precos',
     question: 'O plano funerário tem taxa de adesão?',
     answer:
-      'Sim. A adesão é de R$ 150, o mesmo valor no Plano Fênix e no Plano Ônix. É um valor do início do contrato, separado da mensalidade de R$ 53 ou R$ 68.\n\nAs condições de pagamento da adesão estão no contrato. Antes de fechar, pergunte à unidade pelo telefone ou WhatsApp: nossa equipe confirma para o seu caso em poucos minutos.',
+      'Sim. A adesão é de R$ 150, o mesmo valor no Plano Fênix e no Plano Ametista. É um valor do início do contrato, separado da mensalidade de R$ 53 ou R$ 85.\n\nAs condições de pagamento da adesão estão no contrato. Antes de fechar, pergunte à unidade pelo telefone ou WhatsApp: nossa equipe confirma para o seu caso em poucos minutos.',
     keywords: ['adesao', 'taxa', 'entrada', 'matricula', '150 reais', 'taxa de inscricao', 'parcelar adesao'],
     links: [{ label: 'Falar com uma unidade', href: '/contato' }],
     confirmar:
@@ -168,7 +168,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     category: 'planos-e-precos',
     question: 'A mensalidade do plano funerário tem reajuste?',
     answer:
-      'Hoje a mensalidade é de R$ 53 no Plano Fênix e de R$ 68 no Plano Ônix. As condições sobre reajuste de valor são as que constam no contrato de cada plano.\n\nAntes de assinar, peça para a unidade mostrar essa parte do contrato e tirar suas dúvidas. Pelo telefone ou WhatsApp, nossa equipe confirma a condição para o seu caso em poucos minutos.',
+      'Hoje a mensalidade é de R$ 53 no Plano Fênix e de R$ 85 no Plano Ametista. As condições sobre reajuste de valor são as que constam no contrato de cada plano.\n\nAntes de assinar, peça para a unidade mostrar essa parte do contrato e tirar suas dúvidas. Pelo telefone ou WhatsApp, nossa equipe confirma a condição para o seu caso em poucos minutos.',
     keywords: ['reajuste', 'aumento', 'aumenta todo ano', 'valor sobe', 'correcao', 'indice', 'mensalidade aumenta'],
     links: [{ label: 'Falar com uma unidade', href: '/contato' }],
     confirmar: 'Qual o índice e a periodicidade do reajuste da mensalidade? Há reajuste por faixa etária?',
@@ -202,7 +202,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     category: 'dependentes',
     question: 'Quantas pessoas posso incluir no plano?',
     answer:
-      'Cada plano cobre o titular e até 7 dependentes com uma única mensalidade. Na prática, isso costuma abranger cônjuge, filhos e pais, conforme a composição da família.\n\nIsso vale tanto para o Plano Fênix quanto para o Plano Ônix. Na Inscrição Digital, você informa o nome e o parentesco de cada dependente.',
+      'Cada plano cobre o titular e até 7 dependentes com uma única mensalidade. Na prática, isso costuma abranger cônjuge, filhos e pais, conforme a composição da família.\n\nIsso vale tanto para o Plano Fênix quanto para o Plano Ametista. Na Inscrição Digital, você informa o nome e o parentesco de cada dependente.',
     keywords: ['quantos dependentes', 'quantas pessoas', 'familia', 'plano familiar', '7 dependentes', 'sete dependentes', 'incluir familia'],
     links: [{ label: 'Fazer a Inscrição Digital', href: '/inscricao' }],
     home: true,
@@ -301,7 +301,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     category: 'carencia-e-cobertura',
     question: 'A carência vale também para morte por acidente?',
     answer:
-      'A regra geral dos planos Fênix e Ônix é de 90 dias de carência para o serviço funerário. Se existe tratamento diferente para falecimento por acidente, ele está descrito no contrato.\n\nPor ser um ponto importante, confirme com a unidade antes de contratar, pelo telefone ou WhatsApp. Nossa equipe informa a regra em poucos minutos. Em caso de falecimento, ligue para o plantão 24 horas: a equipe verifica o contrato e orienta a família.',
+      'A regra geral dos planos Fênix e Ametista é de 90 dias de carência para o serviço funerário. Se existe tratamento diferente para falecimento por acidente, ele está descrito no contrato.\n\nPor ser um ponto importante, confirme com a unidade antes de contratar, pelo telefone ou WhatsApp. Nossa equipe informa a regra em poucos minutos. Em caso de falecimento, ligue para o plantão 24 horas: a equipe verifica o contrato e orienta a família.',
     keywords: ['acidente', 'morte acidental', 'acidente de transito', 'morte violenta', 'carencia acidente', 'morte subita'],
     links: [{ label: 'Falar com uma unidade', href: '/contato' }],
     confirmar:
@@ -312,7 +312,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     category: 'carencia-e-cobertura',
     question: 'O plano cobre falecimento fora de Goiás?',
     answer:
-      'A cobertura de translado depende do plano. No Plano Fênix, o translado é de até 280 km. No Plano Ônix, vale para todo o estado de Goiás e para Brasília.\n\nSe o falecimento acontecer fora dessa área, ligue para o nosso plantão 24 horas. A equipe orienta a família e informa como o atendimento pode ser feito e em quais condições.',
+      'A cobertura de translado depende do plano. No Plano Fênix, o translado é de até 280 km. No Plano Ametista, é de até 380 km rodados.\n\nSe o falecimento acontecer além desse limite, ligue para o nosso plantão 24 horas. A equipe orienta a família e informa como o atendimento pode ser feito e em quais condições.',
     keywords: ['fora de goias', 'outro estado', 'outra cidade', 'viagem', 'cobertura nacional', 'area de cobertura', 'minas gerais', 'distrito federal'],
     links: [{ label: 'Translado funerário', href: '/servicos/translado-funerario' }],
     confirmar:
@@ -325,7 +325,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     category: 'translado',
     question: 'Até quantos quilômetros o Plano Fênix cobre de translado?',
     answer:
-      'O Plano Fênix cobre translado de até 280 km. Translado é o transporte do corpo entre cidades, necessário quando o falecimento acontece em um lugar e o velório ou o sepultamento será em outro.\n\nSe a distância for maior, fale com o plantão: a equipe explica como fica o trecho que passa do limite. Para quem tem família em cidades mais distantes, o Plano Ônix cobre todo o estado de Goiás e Brasília.',
+      'O Plano Fênix cobre translado de até 280 km. Translado é o transporte do corpo entre cidades, necessário quando o falecimento acontece em um lugar e o velório ou o sepultamento será em outro.\n\nSe a distância for maior, fale com o plantão: a equipe explica como fica o trecho que passa do limite. Para quem tem família em cidades mais distantes, o Plano Ametista cobre até 380 km rodados.',
     keywords: ['280 km', 'quilometros', 'traslado', 'translado', 'distancia', 'km excedente', 'transporte do corpo', 'limite de km'],
     links: [
       { label: 'Translado funerário', href: '/servicos/translado-funerario' },
@@ -337,23 +337,23 @@ export const FAQ_ENTRIES: FaqEntry[] = [
   {
     id: 'translado-brasilia',
     category: 'translado',
-    question: 'O Plano Ônix cobre translado para Brasília?',
+    question: 'O plano cobre translado para Brasília?',
     answer:
-      'Sim. No Plano Ônix, o translado vale para todo o estado de Goiás e para Brasília. É uma opção pensada para famílias com parentes em cidades mais distantes ou que desejam fazer o sepultamento em outro município goiano.\n\nNo Plano Fênix, o translado é de até 280 km. Em qualquer dos planos, basta ligar para o plantão 24 horas: a equipe organiza o transporte.',
-    keywords: ['brasilia', 'df', 'distrito federal', 'todo goias', 'traslado brasilia', 'translado goias', 'entorno', 'interior de goias'],
+      'Depende da distância. O translado do Plano Ametista é de até 380 km rodados, e o do Plano Fênix, de até 280 km. Se o trajeto até Brasília couber no limite do seu plano, ele está coberto.\n\nEm qualquer dos planos, basta ligar para o plantão 24 horas: a equipe confirma a distância do seu caso e organiza o transporte.',
+    keywords: ['brasilia', 'df', 'distrito federal', '380 km', 'traslado brasilia', 'translado goias', 'entorno', 'interior de goias'],
     links: [
-      { label: 'Plano Ônix', href: '/planos/plano-onix' },
+      { label: 'Plano Ametista', href: '/planos/plano-ametista' },
       { label: 'Translado funerário', href: '/servicos/translado-funerario' },
     ],
     confirmar:
-      'No Plano Ônix, "Brasília" inclui todo o Distrito Federal e cidades do Entorno? O translado vale nos dois sentidos (buscar em Brasília e levar para Brasília)?',
+      'Os 380 km rodados do Plano Ametista contam ida e volta ou só ida, e a partir de onde? Brasília cabe no limite saindo de cada unidade (Aparecida, Catalão, Ipameri)?',
   },
   {
     id: 'falecimento-em-outro-estado',
     category: 'translado',
     question: 'E se o familiar falecer em outro estado?',
     answer:
-      'Ligue para o nosso plantão 24 horas assim que possível. A equipe orienta a família sobre os primeiros passos na cidade onde ocorreu o falecimento.\n\nO translado do plano tem limites: até 280 km no Plano Fênix; todo o estado de Goiás e Brasília no Plano Ônix. Para trechos fora dessa área, as condições dependem do contrato, e a equipe confirma para o seu caso na mesma ligação.',
+      'Ligue para o nosso plantão 24 horas assim que possível. A equipe orienta a família sobre os primeiros passos na cidade onde ocorreu o falecimento.\n\nO translado do plano tem limites: até 280 km no Plano Fênix e até 380 km rodados no Plano Ametista. Para trechos além desse limite, as condições dependem do contrato, e a equipe confirma para o seu caso na mesma ligação.',
     keywords: ['outro estado', 'sao paulo', 'minas', 'tocantins', 'mato grosso', 'bahia', 'longe', 'trazer o corpo', 'buscar o corpo', 'interestadual'],
     links: [{ label: 'Translado funerário', href: '/servicos/translado-funerario' }],
     confirmar:
@@ -364,7 +364,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     category: 'translado',
     question: 'A Fênix faz translado aéreo?',
     answer:
-      'A cobertura de translado descrita nos planos é por distância e região: até 280 km no Plano Fênix e todo o estado de Goiás e Brasília no Plano Ônix. O transporte por avião não aparece na lista de itens dos planos.\n\nSe a família precisar trazer alguém de um lugar distante, ligue para o plantão 24 horas. A equipe informa o que é possível fazer e em quais condições.',
+      'A cobertura de translado descrita nos planos é por distância e região: até 280 km no Plano Fênix e até 380 km rodados no Plano Ametista. O transporte por avião não aparece na lista de itens dos planos.\n\nSe a família precisar trazer alguém de um lugar distante, ligue para o plantão 24 horas. A equipe informa o que é possível fazer e em quais condições.',
     keywords: ['aereo', 'aviao', 'traslado aereo', 'translado aereo', 'exterior', 'outro pais', 'voo', 'repatriacao'],
     links: [{ label: 'Translado funerário', href: '/servicos/translado-funerario' }],
     confirmar:
@@ -461,7 +461,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     category: 'velorio-e-sepultamento',
     question: 'O plano inclui sala de velório?',
     answer:
-      'Sim. Os planos Fênix e Ônix incluem sala de velório em Aparecida de Goiânia/Goiânia, além de velas, flores ornamentais, castiçais, suporte e paramentos para a cerimônia.\n\nPara velórios em Catalão, Ipameri ou em outra cidade, fale com o plantão da unidade. A equipe informa os locais disponíveis e ajuda a família a organizar a despedida.',
+      'Sim. Os planos Fênix e Ametista incluem sala de velório em Aparecida de Goiânia/Goiânia, além de velas, flores ornamentais, castiçais, suporte e paramentos para a cerimônia.\n\nPara velórios em Catalão, Ipameri ou em outra cidade, fale com o plantão da unidade. A equipe informa os locais disponíveis e ajuda a família a organizar a despedida.',
     keywords: ['sala de velorio', 'velorio', 'capela', 'onde velar', 'local do velorio', 'velar em casa', 'velorio na igreja', 'salao'],
     links: [{ label: 'Sala de velório', href: '/servicos/sala-de-velorio' }],
     confirmar:
@@ -483,7 +483,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     category: 'velorio-e-sepultamento',
     question: 'O plano inclui cemitério, jazigo ou taxa de sepultamento?',
     answer:
-      'Os itens dos planos Fênix e Ônix cobrem o serviço funerário: remoção, urna, ornamentação, sala de velório, cortejo e translado. Jazigo, gaveta e taxas de cemitério não aparecem na lista de itens dos planos.\n\nPergunte ao plantão ou à unidade como funciona na sua cidade. A equipe explica as opções de cemitério, orienta sobre o sepultamento e informa o que fica por conta da família.',
+      'Os itens dos planos Fênix e Ametista cobrem o serviço funerário: remoção, urna, ornamentação, sala de velório, cortejo e translado. Jazigo, gaveta e taxas de cemitério não aparecem na lista de itens dos planos.\n\nPergunte ao plantão ou à unidade como funciona na sua cidade. A equipe explica as opções de cemitério, orienta sobre o sepultamento e informa o que fica por conta da família.',
     keywords: ['cemiterio', 'jazigo', 'tumulo', 'gaveta', 'sepultura', 'enterro', 'taxa de sepultamento', 'cova', 'sepultamento', 'enterrar'],
     links: [{ label: 'Falar com uma unidade', href: '/contato' }],
     confirmar:
@@ -494,7 +494,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     category: 'velorio-e-sepultamento',
     question: 'A Fênix faz cremação? O plano cobre?',
     answer:
-      'A cremação não aparece na lista de itens dos planos Fênix e Ônix, que descrevem o serviço funerário com velório, cortejo e translado.\n\nSe esse é o desejo da família ou de quem está contratando, converse com a unidade pelo telefone ou WhatsApp. Nossa equipe informa se a cremação pode ser feita, em quais condições e como registrar essa vontade com antecedência.',
+      'A cremação não aparece na lista de itens dos planos Fênix e Ametista, que descrevem o serviço funerário com velório, cortejo e translado.\n\nSe esse é o desejo da família ou de quem está contratando, converse com a unidade pelo telefone ou WhatsApp. Nossa equipe informa se a cremação pode ser feita, em quais condições e como registrar essa vontade com antecedência.',
     keywords: ['cremacao', 'cremar', 'crematorio', 'cinzas', 'urna de cinzas', 'cremado'],
     links: [{ label: 'Falar com uma unidade', href: '/contato' }],
     confirmar:
@@ -505,11 +505,11 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     category: 'velorio-e-sepultamento',
     question: 'O que é tanatopraxia e qual plano inclui?',
     answer:
-      'Tanatopraxia é a preparação do corpo para o velório. O procedimento conserva e cuida da aparência, o que traz mais tranquilidade para a despedida, principalmente quando o velório é mais longo ou há translado para outra cidade.\n\nA tanatopraxia está incluída no Plano Ônix. No Plano Fênix ela não faz parte da lista de itens; se a família precisar, o plantão informa se é possível contratar à parte e em quais condições.',
+      'Tanatopraxia é a preparação do corpo para o velório. O procedimento conserva e cuida da aparência, o que traz mais tranquilidade para a despedida, principalmente quando o velório é mais longo ou há translado para outra cidade.\n\nA tanatopraxia está incluída no Plano Ametista. No Plano Fênix ela não faz parte da lista de itens; se a família precisar, o plantão informa se é possível contratar à parte e em quais condições.',
     keywords: ['tanatopraxia', 'tanato', 'embalsamamento', 'embalsamar', 'preparacao do corpo', 'conservacao', 'formol', 'necromaquiagem', 'maquiagem'],
     links: [
       { label: 'Tanatopraxia', href: '/servicos/tanatopraxia' },
-      { label: 'Plano Ônix', href: '/planos/plano-onix' },
+      { label: 'Plano Ametista', href: '/planos/plano-ametista' },
     ],
     confirmar:
       'Cliente do Plano Fênix pode contratar tanatopraxia à parte? Qual o valor? Há casos em que a tanatopraxia é obrigatória (translado longo, por exemplo)?',
@@ -519,11 +519,11 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     category: 'velorio-e-sepultamento',
     question: 'O plano inclui a roupa para o velório?',
     answer:
-      'No Plano Ônix, sim: ele inclui terno masculino ou roupa feminina, além da coroa de flores. No Plano Fênix, a roupa não faz parte da lista de itens.\n\nSe a família preferir vestir a pessoa com uma roupa de que ela gostava, avise a equipe no primeiro contato com o plantão. Ela orienta como proceder e o momento certo de entregar a peça.',
+      'No Plano Ametista, sim: ele inclui terno masculino ou roupa feminina, além da coroa de flores. No Plano Fênix, a roupa não faz parte da lista de itens.\n\nSe a família preferir vestir a pessoa com uma roupa de que ela gostava, avise a equipe no primeiro contato com o plantão. Ela orienta como proceder e o momento certo de entregar a peça.',
     keywords: ['roupa', 'terno', 'vestido', 'vestimenta', 'vestuario', 'mortalha', 'coroa de flores', 'vestir'],
-    links: [{ label: 'Plano Ônix', href: '/planos/plano-onix' }],
+    links: [{ label: 'Plano Ametista', href: '/planos/plano-ametista' }],
     confirmar:
-      'A família pode levar roupa própria em qualquer plano? No Plano Fênix, a Fênix vende a roupa à parte? A coroa de flores do Ônix é uma por atendimento?',
+      'A família pode levar roupa própria em qualquer plano? No Plano Fênix, a Fênix vende a roupa à parte? A coroa de flores do Ametista é uma por atendimento?',
   },
 
   /* ===================== 7. Benefícios em vida ===================== */
@@ -532,7 +532,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     category: 'beneficios-em-vida',
     question: 'O plano funerário tem benefícios em vida?',
     answer:
-      'Sim. Os planos Fênix e Ônix dão acesso a clínicas e dentistas conveniados, com descontos em exames, consultas e procedimentos. É uma forma de usar o plano no dia a dia, e não só em um momento de perda.\n\nNão se trata de plano de saúde: o benefício é o desconto na rede conveniada. Ele passa a valer logo depois do pagamento da primeira mensalidade.',
+      'Sim. Os planos Fênix e Ametista dão acesso a clínicas e dentistas conveniados, com descontos em exames, consultas e procedimentos. É uma forma de usar o plano no dia a dia, e não só em um momento de perda.\n\nNão se trata de plano de saúde: o benefício é o desconto na rede conveniada. Ele passa a valer logo depois do pagamento da primeira mensalidade.',
     keywords: ['beneficios', 'desconto', 'clinica', 'dentista', 'consulta', 'exame', 'plano de saude', 'convenio', 'medico', 'odontologico', 'vantagens'],
     links: [{ label: 'Comparar os planos', href: '/planos/comparativo' }],
   },
@@ -636,7 +636,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     category: 'sobre-a-fenix',
     question: 'Em quais cidades a Fênix Funerária atende?',
     answer:
-      'Temos três unidades próprias em Goiás: Aparecida de Goiânia, que é a matriz, além das filiais de Catalão e Ipameri. A cobertura de translado chega a todo o estado de Goiás e a Brasília no Plano Ônix, e a até 280 km no Plano Fênix.',
+      'Temos três unidades próprias em Goiás: Aparecida de Goiânia, que é a matriz, além das filiais de Catalão e Ipameri. A cobertura de translado chega a até 380 km rodados no Plano Ametista e a até 280 km no Plano Fênix.',
     keywords: ['cidades', 'onde atende', 'unidades', 'aparecida de goiania', 'goiania', 'catalao', 'ipameri', 'goias', 'filial', 'matriz', 'perto de mim'],
     links: [
       { label: 'Unidade de Aparecida de Goiânia', href: '/funeraria-aparecida-de-goiania' },

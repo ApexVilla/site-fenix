@@ -27,7 +27,7 @@ export const UNIT_PATHS: Record<UnitId, string> = {
 
 export const PLAN_PATHS: Record<Plan['id'], string> = {
   fenix: '/planos/plano-fenix',
-  onix: '/planos/plano-onix',
+  ametista: '/planos/plano-ametista',
 };
 
 export const GUIDE_PATH = '/o-que-fazer-quando-alguem-falece';
@@ -57,7 +57,7 @@ export const unitName = (unit: Unit) => `${SITE_NAME} — ${unit.city}`;
 
 export const LOWEST_PRICE = formatPrice(Math.min(...PLANS.map((p) => p.price)));
 
-/** "Plano Fênix (R$ 53 por mês) e Plano Ônix (R$ 68 por mês)" */
+/** "Plano Fênix (R$ 53 por mês) e Plano Ametista (R$ 85 por mês)" */
 export const PLANS_SENTENCE = PLANS.map((p) => `${p.name} (${formatPrice(p.price)} por mês)`).join(' e ');
 
 /** "R$ 150,00" — a adesão é a mesma nos dois planos. */
@@ -128,7 +128,7 @@ export function unitFaq(unit: Unit): PageFaq[] {
       ? {
           question: `A sala de velório do plano fica em ${unit.city}?`,
           answer:
-            'Os planos Fênix e Ônix incluem sala de velório em Aparecida de Goiânia/Goiânia. Fale com o plantão para saber a disponibilidade da sala e combinar o horário do velório.',
+            'Os planos Fênix e Ametista incluem sala de velório em Aparecida de Goiânia/Goiânia. Fale com o plantão para saber a disponibilidade da sala e combinar o horário do velório.',
           link: { label: 'Sala de velório', href: '/servicos/sala-de-velorio' },
         }
       : {

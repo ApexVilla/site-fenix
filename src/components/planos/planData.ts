@@ -3,7 +3,7 @@ import { ORGANIZATION_ID, type JsonLd } from '../../jsonld';
 
 /**
  * Dados derivados para as páginas de planos (/planos, /planos/plano-fenix,
- * /planos/plano-onix, /planos/comparativo).
+ * /planos/plano-ametista, /planos/comparativo).
  *
  * Nada aqui acrescenta item, preço ou regra: tudo é lido de PLANS, em
  * src/data/site.ts. Este módulo só organiza a lista (o que é comum, o que é
@@ -14,7 +14,7 @@ export type PlanId = Plan['id'];
 
 export const PLAN_PATHS: Record<PlanId, string> = {
   fenix: '/planos/plano-fenix',
-  onix: '/planos/plano-onix',
+  ametista: '/planos/plano-ametista',
 };
 
 export const UNIT_PATHS: Record<Unit['id'], string> = {
@@ -29,7 +29,7 @@ export function getPlan(id: PlanId): Plan {
   return plan;
 }
 
-export const otherPlan = (id: PlanId): Plan => getPlan(id === 'fenix' ? 'onix' : 'fenix');
+export const otherPlan = (id: PlanId): Plan => getPlan(id === 'fenix' ? 'ametista' : 'fenix');
 
 /* ========== LEITURA DA LISTA DE ITENS ========== */
 
@@ -67,37 +67,37 @@ export interface ComparisonRow {
 /** Linhas do comparativo, na ordem do plano mais completo. Geradas de PLANS. */
 export function comparisonRows(): ComparisonRow[] {
   const fenix = getPlan('fenix');
-  const onix = getPlan('onix');
+  const ametista = getPlan('ametista');
   const rows: ComparisonRow[] = [
     {
       label: 'Mensalidade',
-      values: { fenix: `${formatPrice(fenix.price)}/mês`, onix: `${formatPrice(onix.price)}/mês` },
-      differs: fenix.price !== onix.price,
+      values: { fenix: `${formatPrice(fenix.price)}/mês`, ametista: `${formatPrice(ametista.price)}/mês` },
+      differs: fenix.price !== ametista.price,
     },
     {
       label: 'Adesão',
-      values: { fenix: formatMoney(fenix.adesao), onix: formatMoney(onix.adesao) },
-      differs: fenix.adesao !== onix.adesao,
+      values: { fenix: formatMoney(fenix.adesao), ametista: formatMoney(ametista.adesao) },
+      differs: fenix.adesao !== ametista.adesao,
     },
   ];
 
   // O plano com mais itens dita a ordem; o que só o outro tiver entra no fim.
-  const [base, rest] = onix.features.length >= fenix.features.length ? [onix, fenix] : [fenix, onix];
+  const [base, rest] = ametista.features.length >= fenix.features.length ? [ametista, fenix] : [fenix, ametista];
   const ordered = [...base.features, ...rest.features.filter((f) => !isTranslado(f) && !base.features.includes(f))];
 
   for (const feature of ordered) {
     if (isTranslado(feature)) {
-      const values = { fenix: transladoReach(fenix), onix: transladoReach(onix) };
-      rows.push({ label: 'Translado', values, differs: values.fenix !== values.onix });
+      const values = { fenix: transladoReach(fenix), ametista: transladoReach(ametista) };
+      rows.push({ label: 'Translado', values, differs: values.fenix !== values.ametista });
       continue;
     }
     const inFenix = fenix.features.includes(feature);
-    const inOnix = onix.features.includes(feature);
+    const inAmetista = ametista.features.includes(feature);
     rows.push({
       label: feature,
-      values: { fenix: inFenix, onix: inOnix },
-      differs: inFenix !== inOnix,
-      onlyIn: inFenix === inOnix ? undefined : inFenix ? 'fenix' : 'onix',
+      values: { fenix: inFenix, ametista: inAmetista },
+      differs: inFenix !== inAmetista,
+      onlyIn: inFenix === inAmetista ? undefined : inFenix ? 'fenix' : 'ametista',
     });
   }
   return rows;

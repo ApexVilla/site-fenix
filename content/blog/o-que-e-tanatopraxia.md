@@ -17,7 +17,7 @@ faq:
   - q: "Tanatopraxia e maquiagem são a mesma coisa?"
     a: "Não. A tanatopraxia cuida da conservação do corpo. A maquiagem cuida só da aparência e pode ser feita junto ou separada."
   - q: "O plano funerário cobre tanatopraxia?"
-    a: "Depende do plano contratado. Na Fênix, o Plano Ônix inclui a tanatopraxia. Consulte o contrato ou a equipe para saber o que vale no seu caso."
+    a: "Depende do plano contratado. Na Fênix, o Plano Ametista inclui a tanatopraxia. Consulte o contrato ou a equipe para saber o que vale no seu caso."
 ---
 
 Na hora de organizar a despedida de alguém querido, a família ouve palavras que nunca tinha escutado antes. Uma delas é tanatopraxia. Muita gente autoriza o procedimento sem entender bem do que se trata, e isso gera insegurança. Neste artigo, explicamos de forma simples o que é tanatopraxia, como ela é feita, quando costuma ser necessária e o que vale perguntar à funerária.
@@ -98,9 +98,9 @@ Você tem o direito de perguntar. Uma boa funerária responde sem pressa.
 
 Quando contratada à parte, a tanatopraxia é um serviço cobrado, e o valor varia conforme a funerária e a cidade. Peça o orçamento por escrito, junto com os outros itens do funeral. O artigo [quanto custa um funeral em Goiás](/blog/quanto-custa-um-funeral-em-goias) ajuda a entender o conjunto dos gastos.
 
-Em planos funerários, depende da cobertura contratada. Na Fênix, o [Plano Ônix](/planos/plano-onix) inclui a tanatopraxia, além de roupa e coroa de flores. Se você tem outro plano, consulte o contrato ou fale com a equipe para saber o que vale no seu caso. Há mais informações na página do serviço de [tanatopraxia](/servicos/tanatopraxia).
+Em planos funerários, depende da cobertura contratada. Na Fênix, o [Plano Ametista](/planos/plano-ametista) inclui a tanatopraxia, além de roupa e coroa de flores. Se você tem outro plano, consulte o contrato ou fale com a equipe para saber o que vale no seu caso. Há mais informações na página do serviço de [tanatopraxia](/servicos/tanatopraxia).
 
-<!-- {{CONFIRMAR: no Plano Fênix (R$ 53) a tanatopraxia não está incluída? Se o associado precisar, ela é cobrada à parte e com qual condição? No Plano Ônix há algum limite ou exceção?}} -->
+<!-- {{CONFIRMAR: no Plano Fênix (R$ 53) a tanatopraxia não está incluída? Se o associado precisar, ela é cobrada à parte e com qual condição? No Plano Ametista há algum limite ou exceção?}} -->
 
 ## Perguntas para fazer à funerária
 

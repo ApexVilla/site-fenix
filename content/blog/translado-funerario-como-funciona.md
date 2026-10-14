@@ -17,7 +17,7 @@ faq:
   - q: "A família pode levar o corpo em carro particular?"
     a: "O caminho indicado é o transporte por funerária, em veículo preparado e com a documentação do óbito. Antes de qualquer decisão, confirme as regras com a funerária da sua cidade."
   - q: "O plano funerário cobre o translado?"
-    a: "Depende do plano. Na Fênix, o Plano Fênix prevê translado de até 280 km e o Plano Ônix cobre todo o estado de Goiás e Brasília. Os detalhes estão no contrato."
+    a: "Depende do plano. Na Fênix, o Plano Fênix prevê translado de até 280 km e o Plano Ametista cobre até 380 km rodados. Os detalhes estão no contrato."
 ---
 
 Quando um familiar falece longe de casa, em um hospital de outra cidade ou durante uma viagem, uma das primeiras dúvidas é como trazer a pessoa para o lugar onde ela será velada e sepultada. É isso que o translado funerário resolve. Neste guia, explicamos com calma como funciona o transporte do corpo entre cidades, quem faz esse serviço, quais documentos costumam ser pedidos e o que a família precisa decidir.
@@ -116,7 +116,7 @@ Peça sempre o orçamento por escrito, com tudo o que está incluído. Se quiser
 Quem tem plano funerário já conta com o translado dentro dos limites do contrato. Na Fênix funciona assim:
 
 - **Plano Fênix:** translado de até 280 km.
-- **Plano Ônix:** translado em todo o estado de Goiás e em Brasília.
+- **Plano Ametista:** translado de até 380 km rodados.
 
 Os dois planos também incluem a remoção e a urna. A cobertura funerária passa a valer depois da carência de 90 dias. Para ver as diferenças lado a lado, consulte o [comparativo dos planos](/planos/comparativo) ou a página do serviço de [translado funerário](/servicos/translado-funerario).
 

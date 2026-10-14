@@ -1,5 +1,4 @@
 import { MapPin, Phone, Instagram, Facebook } from 'lucide-react';
-import CommercialPartner from '../CommercialPartner';
 import { WhatsAppIcon } from '../ui';
 import { CERTIFICATE, SLOGAN, SOCIAL, UNITS } from '../data/site';
 import { FOOTER_COLUMNS, UNIT_PATHS } from '../components/conversao/links';
@@ -117,10 +116,6 @@ const Footer = ({ home = false }: { home?: boolean }) => {
               })}
             </ul>
           </div>
-        </div>
-
-        <div className="mb-8 border-t border-white/10 pt-6">
-          <CommercialPartner inverse />
         </div>
 
         <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4 text-xs">

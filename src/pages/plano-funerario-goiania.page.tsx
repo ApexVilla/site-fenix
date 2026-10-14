@@ -57,7 +57,7 @@ const FAQ: PageFaq[] = [
   {
     question: 'A sala de velório do plano fica em Goiânia?',
     answer:
-      'Os planos Fênix e Ônix incluem sala de velório em Aparecida de Goiânia/Goiânia. O plantão informa a disponibilidade da sala e combina o horário do velório com a família.',
+      'Os planos Fênix e Ametista incluem sala de velório em Aparecida de Goiânia/Goiânia. O plantão informa a disponibilidade da sala e combina o horário do velório com a família.',
     link: { label: 'Sala de velório', href: '/servicos/sala-de-velorio' },
   },
 ];
@@ -139,7 +139,7 @@ export default function PlanoFunerarioGoiania() {
               <a href={PLAN_PATHS[plan.id]}>{plan.name}</a>: {transladoOf(plan)}.
             </li>
           ))}
-          <li>O Plano Ônix inclui ainda preparação do corpo (tanatopraxia), roupa e coroa de flores.</li>
+          <li>O Plano Ametista inclui ainda preparação do corpo (tanatopraxia), roupa e coroa de flores.</li>
         </ul>
         <p>
           Translado é o transporte entre cidades. Ele pesa na escolha de quem mora em Goiânia e tem família no interior. Veja como funciona o{' '}
@@ -163,7 +163,7 @@ export default function PlanoFunerarioGoiania() {
 
         <h2>Sala de velório em Aparecida de Goiânia</h2>
         <p>
-          Os planos Fênix e Ônix incluem sala de velório em Aparecida de Goiânia/Goiânia, com velas, flores ornamentais, castiçais, suporte e paramentos. O horário é combinado com a
+          Os planos Fênix e Ametista incluem sala de velório em Aparecida de Goiânia/Goiânia, com velas, flores ornamentais, castiçais, suporte e paramentos. O horário é combinado com a
           família no atendimento. Para saber a disponibilidade da sala, fale com o plantão. Veja mais em <a href="/servicos/sala-de-velorio">sala de velório</a>.
         </p>
 

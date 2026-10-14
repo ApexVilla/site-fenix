@@ -117,7 +117,7 @@ export default function Post({ params }: PageProps) { /* params.slug */ }
 
 ### Estrutura da home (`src/pages/index.page.tsx`)
 
-`IntroOverlay` → `Navbar` → `Hero` → `Differentials` → `Plans` (Fênix R$53 / Ônix R$68) → `HowItWorks` → `About` (contadores) → `Units` → `Testimonials` → `Coverage` (carrossel 3D) → `FaqSection` → `Contact` → `Footer` (com o selo PERFILAB, `CommercialPartner`) → `FloatingContact`.
+`IntroOverlay` → `Navbar` → `Hero` → `Differentials` → `Plans` (Fênix R$53 / Ametista R$85 — o Ônix saiu do site em 14/10/2026; `/planos/plano-onix` é alias do Ametista) → `HowItWorks` → `About` (contadores) → `Units` → `Testimonials` → `Coverage` (carrossel 3D) → `FaqSection` → `Contact` → `Footer` (o selo PERFILAB saiu em 14/10/2026) → `FloatingContact`.
 
 Contato/proposta não envia para backend: o formulário monta uma mensagem formatada e abre o WhatsApp via `WhatsAppModal.tsx` (os números por unidade vêm de `src/data/site.ts`).
 

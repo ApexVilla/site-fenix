@@ -66,7 +66,7 @@ A mensalidade é paga todo mês, por anos. Quem atrasa pode ter a cobertura afet
 
 Cada plano cobre os itens descritos no contrato. O translado, por exemplo, tem limite de distância. Taxas de cemitério e jazigo muitas vezes ficam de fora. O que a família quiser além do previsto é pago à parte.
 
-<!-- {{CONFIRMAR: Quais itens NÃO estão incluídos nos planos Fênix e Ônix (taxas de cemitério, jazigo, cremação, translado acima do limite, velório fora de Aparecida/Goiânia)? Como é cobrado o excedente?}} -->
+<!-- {{CONFIRMAR: Quais itens NÃO estão incluídos nos planos Fênix e Ametista (taxas de cemitério, jazigo, cremação, translado acima do limite, velório fora de Aparecida/Goiânia)? Como é cobrado o excedente?}} -->
 
 ### Pode haver reajuste
 
@@ -120,11 +120,11 @@ Desconfie de quem não responde com clareza ou tem pressa para fechar. Um plano 
 Para você comparar com o que encontrar no mercado, estes são os dados reais dos planos da Fênix Funerária:
 
 - **[Plano Fênix](/planos/plano-fenix):** R$ 53 por mês, com translado de até 280 km.
-- **[Plano Ônix](/planos/plano-onix):** R$ 68 por mês, com translado em todo o estado de Goiás e Brasília, tanatopraxia, roupa e coroa de flores.
+- **[Plano Ametista](/planos/plano-ametista):** R$ 85 por mês, com translado de até 380 km rodados, tanatopraxia, roupa, coroa de flores e kit lanche.
 
 Os dois têm adesão de R$ 150 e cobrem o titular e até 7 dependentes. Ambos incluem remoção, urna, cortejo, velas, flores ornamentais, paramentos, sala de velório em Aparecida de Goiânia e Goiânia e acesso a clínicas e dentistas conveniados. A carência é de 90 dias para os serviços funerários.
 
-<!-- {{CONFIRMAR: Há limite de idade para o titular ou para os dependentes, ou restrição de parentesco, nos planos Fênix e Ônix? Quem pode ser incluído entre os 7 dependentes?}} -->
+<!-- {{CONFIRMAR: Há limite de idade para o titular ou para os dependentes, ou restrição de parentesco, nos planos Fênix e Ametista? Quem pode ser incluído entre os 7 dependentes?}} -->
 
 A Fênix atua há mais de 20 anos em Goiás, já atendeu mais de 170 mil pessoas, tem autorização do Ministério da Justiça e funciona 24 horas, todos os dias, para famílias de todas as religiões. As unidades ficam em Aparecida de Goiânia, Catalão e Ipameri.
 

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import WhatsAppModal from './WhatsAppModal';
-import CommercialPartner from './CommercialPartner';
 import { 
   User, MapPin, Phone, Mail, FileText, Calendar, Heart, 
   Trash2, Plus, Send, ChevronLeft, Briefcase, Home, Shield,
@@ -300,7 +299,7 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
     msg += `*DETALHES DO PLANO*\n`;
     msg += `📦 *Tipo:* ${formData.plano || 'Não selecionado'}\n`;
     msg += `💰 *Taxa de Adesão:* R$ ${formData.valor_repassado}\n`;
-    msg += `💳 *Valor da Parcela:* R$ ${formData.plano === 'Ônix' ? '68,00' : '53,00'}\n`;
+    msg += `💳 *Valor da Parcela:* R$ ${formData.plano === 'Ametista' ? '85,00' : '53,00'}\n`;
     msg += `🗓️ *Melhor Dia de Vencimento:* Dia ${formData.dia_vencimento}\n`;
     msg += `🗓️ *1º Vencimento da Mensalidade:* ${formData.venc_prestacao ? formData.venc_prestacao.split('-').reverse().join('/') : 'N/A'}\n`;
     msg += `📅 *Data de Cadastro:* ${formData.data_pedido.split('-').reverse().join('/')}\n`;
@@ -372,9 +371,6 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
             </button>
             <h1 className="text-3xl md:text-4xl font-serif text-primary font-bold">Inscrição Digital</h1>
             <p className="text-text-soft">Preencha o formulário abaixo para formalizar seu pedido.</p>
-            <div className="mt-4">
-              <CommercialPartner compact />
-            </div>
           </div>
           <div className="flex flex-col items-end gap-2">
             <div className="flex gap-2">
@@ -728,7 +724,7 @@ const InscricaoDigital: React.FC<InscricaoDigitalProps> = ({ onBack }) => {
 
             <div className="grid grid-cols-2 gap-4 mb-8 max-w-2xl mx-auto" role="radiogroup" aria-label="Escolha do plano funerário">
               {[
-                { id: 'Ônix', label: 'Ônix', icon: '🔷', price: '68,00' },
+                { id: 'Ametista', label: 'Ametista', icon: '💜', price: '85,00' },
                 { id: 'Fênix', label: 'Fênix', icon: '🦅', price: '53,00' }
               ].map(plano => (
                 <label

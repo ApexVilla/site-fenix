@@ -147,7 +147,7 @@ const FAQ: FaqItem[] = [
   {
     question: 'O falecimento foi em outra cidade. A Fênix atende?',
     answer:
-      'Ligue para o plantão assim que possível. A equipe orienta os primeiros passos na cidade onde a família está. O translado do plano é de até 280 km no Plano Fênix e vale para todo o estado de Goiás e Brasília no Plano Ônix. Fora dessa área, a equipe informa as condições na mesma ligação.',
+      'Ligue para o plantão assim que possível. A equipe orienta os primeiros passos na cidade onde a família está. O translado do plano é de até 280 km no Plano Fênix e de até 380 km rodados no Plano Ametista. Além desse limite, a equipe informa as condições na mesma ligação.',
   },
 ];
 

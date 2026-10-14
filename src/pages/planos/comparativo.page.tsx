@@ -9,16 +9,16 @@ import PlanFaq from '../../components/planos/PlanFaq';
 import { PLAN_PATHS, exclusiveFeatures, getPlan, transladoOf, type PageFaq } from '../../components/planos/planData';
 
 const fenix = getPlan('fenix');
-const onix = getPlan('onix');
-const priceGap = formatPrice(Math.abs(onix.price - fenix.price));
-/** O que só o Ônix tem, mais o translado dele (que é maior) — tudo lido de site.ts */
-const onixExtras = [transladoOf(onix), ...exclusiveFeatures(onix)];
-const common = fenix.features.filter((f) => onix.features.includes(f));
-const sameAdesao = fenix.adesao === onix.adesao;
+const ametista = getPlan('ametista');
+const priceGap = formatPrice(Math.abs(ametista.price - fenix.price));
+/** O que só o Ametista tem, mais o translado dele (que é maior) — tudo lido de site.ts */
+const ametistaExtras = [transladoOf(ametista), ...exclusiveFeatures(ametista)];
+const common = fenix.features.filter((f) => ametista.features.includes(f));
+const sameAdesao = fenix.adesao === ametista.adesao;
 
 export const route: RouteMeta = {
-  title: 'Plano Fênix x Plano Ônix: comparativo dos planos funerários',
-  description: `Compare os planos funerários da Fênix item a item: preço mensal de ${formatPrice(fenix.price)} e ${formatPrice(onix.price)}, adesão, translado, dependentes, carência e o que só o Ônix tem.`,
+  title: 'Plano Fênix x Plano Ametista: comparativo dos planos funerários',
+  description: `Compare os planos funerários da Fênix item a item: preço mensal de ${formatPrice(fenix.price)} e ${formatPrice(ametista.price)}, adesão, translado, dependentes, carência e o que só o Ametista tem.`,
   breadcrumb: 'Comparativo',
   parents: [{ name: 'Planos', path: '/planos' }],
   sitemap: { priority: 0.8, changefreq: 'monthly' },
@@ -28,8 +28,8 @@ export const route: RouteMeta = {
 
 const FAQ: readonly PageFaq[] = [
   {
-    question: `Qual a diferença de preço entre o ${fenix.name} e o ${onix.name}?`,
-    answer: `São ${priceGap} por mês: o ${fenix.name} custa ${formatPrice(fenix.price)} e o ${onix.name}, ${formatPrice(onix.price)}.${
+    question: `Qual a diferença de preço entre o ${fenix.name} e o ${ametista.name}?`,
+    answer: `São ${priceGap} por mês: o ${fenix.name} custa ${formatPrice(fenix.price)} e o ${ametista.name}, ${formatPrice(ametista.price)}.${
       sameAdesao ? ` A adesão é a mesma nos dois: ${formatMoney(fenix.adesao)}.` : ''
     }`,
   },
@@ -39,7 +39,7 @@ const FAQ: readonly PageFaq[] = [
   },
   {
     question: 'Qual plano escolher se tenho parentes em outra cidade?',
-    answer: `Olhe primeiro para o translado. O ${fenix.name} cobre até 280 km. O ${onix.name} cobre todo o estado de Goiás e Brasília.\n\nSe a distância entre as cidades da família passa do limite do ${fenix.name}, o ${onix.name} é o mais indicado. Na dúvida, diga à unidade quais são as cidades: a equipe ajuda a escolher.`,
+    answer: `Olhe primeiro para o translado. O ${fenix.name} cobre até 280 km. O ${ametista.name} cobre até 380 km rodados.\n\nSe a distância entre as cidades da família passa do limite do ${fenix.name}, o ${ametista.name} é o mais indicado. Na dúvida, diga à unidade quais são as cidades: a equipe ajuda a escolher.`,
   },
 ];
 
@@ -51,8 +51,8 @@ export default function Comparativo() {
   return (
     <PageShell
       eyebrow="Planos funerários"
-      title={`${fenix.name} ou ${onix.name}: comparativo dos planos funerários`}
-      lead={`Os dois planos lado a lado, item por item. O ${fenix.name} custa ${formatPrice(fenix.price)} por mês e o ${onix.name}, ${formatPrice(onix.price)} por mês.`}
+      title={`${fenix.name} ou ${ametista.name}: comparativo dos planos funerários`}
+      lead={`Os dois planos lado a lado, item por item. O ${fenix.name} custa ${formatPrice(fenix.price)} por mês e o ${ametista.name}, ${formatPrice(ametista.price)} por mês.`}
       cta={false}
     >
       <div className="space-y-14 md:space-y-20">
@@ -60,7 +60,7 @@ export default function Comparativo() {
           <p>
             Este comparativo mostra o preço do plano funerário, a adesão e cada item dos dois planos da Fênix Funerária em Goiás. A diferença
             entre eles é de <strong>{priceGap} por mês</strong>
-            {sameAdesao ? ', e a adesão é a mesma' : ''}. O que muda é a cobertura: o {onix.name} tem translado maior e alguns itens a mais.
+            {sameAdesao ? ', e a adesão é a mesma' : ''}. O que muda é a cobertura: o {ametista.name} tem translado maior e alguns itens a mais.
           </p>
         </Prose>
 
@@ -75,13 +75,13 @@ export default function Comparativo() {
 
         <section aria-labelledby="a-mais" className="scroll-mt-28 max-w-4xl">
           <h2 id="a-mais" className={`${H2} mb-3`}>
-            O que o {onix.name} tem a mais
+            O que o {ametista.name} tem a mais
           </h2>
           <p className="text-text-soft mb-6 max-w-3xl">
-            Por {priceGap} a mais por mês, o {onix.name} acrescenta ao {fenix.name}:
+            Por {priceGap} a mais por mês, o {ametista.name} acrescenta ao {fenix.name}:
           </p>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {onixExtras.map((feature) => (
+            {ametistaExtras.map((feature) => (
               <li key={feature} className="bg-white rounded-2xl border border-gray-100 border-l-[5px] border-l-gold shadow-premium px-5 py-4 font-bold text-text-main">
                 {feature}
               </li>
@@ -102,8 +102,8 @@ export default function Comparativo() {
             até 280 km resolve.
           </p>
           <p>
-            <strong>{onix.name}:</strong> para quem tem parentes em outras cidades de Goiás ou em Brasília, ou prefere deixar incluídas a
-            preparação do corpo, a roupa e a coroa de flores.
+            <strong>{ametista.name}:</strong> para quem tem parentes em cidades mais distantes, ou prefere deixar incluídos a
+            preparação do corpo, a roupa, a coroa de flores e o kit lanche.
           </p>
           <p>
             Nos dois, a mensalidade cobre o titular e até 7 dependentes, a carência do serviço funerário é de 90 dias e os descontos em
@@ -113,7 +113,7 @@ export default function Comparativo() {
         </Prose>
 
         <nav aria-label="Páginas dos planos" className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-4xl">
-          {[fenix, onix].map((plan) => (
+          {[fenix, ametista].map((plan) => (
             <a
               key={plan.id}
               href={PLAN_PATHS[plan.id]}
@@ -133,8 +133,8 @@ export default function Comparativo() {
             title="Perguntas sobre a escolha do plano"
             items={FAQ}
             more={{
-              label: 'Veja "Qual a diferença entre o Plano Fênix e o Plano Ônix?" nas perguntas frequentes',
-              href: '/perguntas-frequentes#diferenca-fenix-onix',
+              label: 'Veja "Qual a diferença entre o Plano Fênix e o Plano Ametista?" nas perguntas frequentes',
+              href: '/perguntas-frequentes#diferenca-fenix-ametista',
             }}
           />
         </div>

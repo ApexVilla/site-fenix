@@ -98,7 +98,7 @@ export interface PlanInclusion {
 
 const PLAN_PATHS: Record<Plan['id'], string> = {
   fenix: '/planos/plano-fenix',
-  onix: '/planos/plano-onix',
+  ametista: '/planos/plano-ametista',
 };
 
 /** Dois cartões, um por plano, com preço vindo de `site.ts` e link para a página do plano. */

@@ -15,9 +15,9 @@ export const UNIT_PATHS: Record<UnidadeId, string> = {
   ipameri: '/funeraria-ipameri',
 };
 
-export const PLAN_PATHS: Record<'fenix' | 'onix', string> = {
+export const PLAN_PATHS: Record<'fenix' | 'ametista', string> = {
   fenix: '/planos/plano-fenix',
-  onix: '/planos/plano-onix',
+  ametista: '/planos/plano-ametista',
 };
 
 export const GUIA_PATH = '/o-que-fazer-quando-alguem-falece';
@@ -61,7 +61,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
     links: [
       { name: 'Planos funerários', path: '/planos' },
       { name: 'Plano Fênix', path: PLAN_PATHS.fenix },
-      { name: 'Plano Ônix', path: PLAN_PATHS.onix },
+      { name: 'Plano Ametista', path: PLAN_PATHS.ametista },
       { name: 'Comparar os planos', path: '/planos/comparativo' },
       { name: 'Plano funerário em Goiânia', path: '/plano-funerario-goiania' },
       { name: 'Inscrição Digital', path: '/inscricao' },
@@ -104,7 +104,7 @@ export function contextoDaRota(path: string): ContextoDaPagina {
   const unidade = (Object.keys(UNIT_PATHS) as UnidadeId[]).find((id) => UNIT_PATHS[id] === path);
   if (unidade) return { contexto: 'unidade', unidade };
   if (path === PLAN_PATHS.fenix) return { contexto: 'plano-fenix' };
-  if (path === PLAN_PATHS.onix) return { contexto: 'plano-onix' };
+  if (path === PLAN_PATHS.ametista) return { contexto: 'plano-ametista' };
   if (path === GUIA_PATH) return { contexto: 'urgencia' };
   return { contexto: 'geral' };
 }

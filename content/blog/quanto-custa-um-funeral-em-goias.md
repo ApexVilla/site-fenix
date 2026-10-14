@@ -67,7 +67,7 @@ Quando o falecimento acontece em uma cidade e o sepultamento será em outra, é 
 
 Sepultamento, jazigo, gaveta e taxas de manutenção são cobrados pelo cemitério, que pode ser público ou particular. Esses valores não fazem parte do serviço da funerária na maioria dos casos e mudam de cidade para cidade.
 
-<!-- {{CONFIRMAR: Os planos Fênix e Ônix e o atendimento particular da Fênix incluem alguma taxa de cemitério, sepultamento ou jazigo? Em quais cidades? Se não incluem, podemos dizer isso de forma direta no post?}} -->
+<!-- {{CONFIRMAR: Os planos Fênix e Ametista e o atendimento particular da Fênix incluem alguma taxa de cemitério, sepultamento ou jazigo? Em quais cidades? Se não incluem, podemos dizer isso de forma direta no post?}} -->
 
 ### Documentação e extras
 
@@ -111,11 +111,11 @@ O plano funerário troca um gasto alto e inesperado por uma mensalidade pequena 
 Na Fênix Funerária, os valores são estes:
 
 - **Plano Fênix:** R$ 53 por mês, com translado de até 280 km.
-- **Plano Ônix:** R$ 68 por mês, com translado em todo o estado de Goiás e Brasília, tanatopraxia, roupa e coroa de flores.
+- **Plano Ametista:** R$ 85 por mês, com translado de até 380 km rodados, tanatopraxia, roupa, coroa de flores e kit lanche.
 
 Os dois têm adesão de R$ 150 e cobrem o titular e até 7 dependentes. Ambos incluem remoção, urna, cortejo, velas, flores ornamentais, paramentos e sala de velório em Aparecida de Goiânia e Goiânia, além de acesso a clínicas e dentistas conveniados.
 
-<!-- {{CONFIRMAR: Os valores de R$ 53, R$ 68 e adesão de R$ 150 seguem vigentes na data de publicação? Há reajuste anual previsto em contrato e por qual índice?}} -->
+<!-- {{CONFIRMAR: Os valores de R$ 53, R$ 85 e adesão de R$ 150 seguem vigentes na data de publicação? Há reajuste anual previsto em contrato e por qual índice?}} -->
 
 Dois pontos precisam ficar claros antes de contratar. O primeiro é a carência: os serviços funerários passam a valer 90 dias depois da adesão. O plano serve para quem se planeja, não para uma urgência de hoje. O segundo é o alcance: cada plano cobre os itens descritos no contrato. O que a família quiser além disso é combinado à parte.
 

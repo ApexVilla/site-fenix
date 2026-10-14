@@ -5,7 +5,7 @@ import { whatsappUrl, type ContextoWhatsApp, type UnidadeId } from './whatsapp';
 /**
  * Botão de WhatsApp que é, antes de tudo, um link de verdade.
  *
- *   <WhatsAppLink contexto="plano-onix" className="...">Falar no WhatsApp</WhatsAppLink>
+ *   <WhatsAppLink contexto="plano-ametista" className="...">Falar no WhatsApp</WhatsAppLink>
  *   <WhatsAppLink unidade="catalao" contexto="unidade">WhatsApp de Catalão</WhatsAppLink>
  *
  * O HTML do build sai com `<a href="https://wa.me/…">` apontando para a matriz

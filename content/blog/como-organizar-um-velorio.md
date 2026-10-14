@@ -122,7 +122,7 @@ Avise primeiro os parentes mais próximos, por ligação. Só depois envie a men
 
 ## O que o plano funerário cobre
 
-Quem tem plano não precisa negociar valores nessa hora. Nos planos da Fênix, estão incluídos remoção, urna, cortejo, velas, flores ornamentais, paramentos e sala de velório em Aparecida de Goiânia e Goiânia. O Plano Ônix acrescenta tanatopraxia, roupa e coroa de flores. Veja as diferenças no [comparativo dos planos](/planos/comparativo).
+Quem tem plano não precisa negociar valores nessa hora. Nos planos da Fênix, estão incluídos remoção, urna, cortejo, velas, flores ornamentais, paramentos e sala de velório em Aparecida de Goiânia e Goiânia. O Plano Ametista acrescenta tanatopraxia, roupa, coroa de flores e kit lanche. Veja as diferenças no [comparativo dos planos](/planos/comparativo).
 
 <!-- {{CONFIRMAR: nas unidades de Catalão e Ipameri há sala de velório própria ou conveniada incluída no plano? Como é atendido o associado dessas cidades?}} -->
 

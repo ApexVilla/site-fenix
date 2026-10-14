@@ -4,16 +4,16 @@ import { formatPrice } from '../../data/site';
 import PlanPage from '../../components/planos/PlanPage';
 import { PLAN_PATHS, exclusiveFeatures, getPlan, otherPlan, planJsonLd, type PageFaq } from '../../components/planos/planData';
 
-const plan = getPlan('onix');
-const other = otherPlan('onix');
-const path = PLAN_PATHS.onix;
+const plan = getPlan('ametista');
+const other = otherPlan('ametista');
+const path = PLAN_PATHS.ametista;
 const price = formatPrice(plan.price);
 const priceGap = formatPrice(Math.abs(plan.price - other.price));
 const onlyHere = exclusiveFeatures(plan);
 
 export const route: RouteMeta = {
-  title: `Plano Ônix: translado em todo Goiás por ${price}/mês | Fênix`,
-  description: `Plano funerário por ${price} por mês: até 7 dependentes, translado em todo Goiás e Brasília, tanatopraxia, roupa e coroa de flores. Veja itens e carência.`,
+  title: `Plano Ametista: o mais completo por ${price}/mês | Fênix`,
+  description: `Plano funerário por ${price} por mês: até 7 dependentes, translado de até 380 km, tanatopraxia, roupa, coroa de flores e kit lanche. Veja a carência.`,
   breadcrumb: plan.name,
   parents: [{ name: 'Planos', path: '/planos' }],
   sitemap: { priority: 0.9, changefreq: 'monthly' },
@@ -24,7 +24,7 @@ export const route: RouteMeta = {
 const FAQ: readonly PageFaq[] = [
   {
     question: `Vale a pena pagar ${priceGap} a mais pelo ${plan.name}?`,
-    answer: `Depende da sua família. A diferença de ${priceGap} por mês amplia o translado de até 280 km para todo o estado de Goiás e Brasília e acrescenta a preparação do corpo (tanatopraxia), a roupa e a coroa de flores.\n\nSe há parentes em cidades distantes, ou se a família prefere deixar esses itens já resolvidos, o ${plan.name} costuma ser a melhor escolha. Se todos moram perto e o valor da mensalidade pesa, o ${other.name} atende.`,
+    answer: `Depende da sua família. A diferença de ${priceGap} por mês amplia o translado de até 280 km para até 380 km rodados e acrescenta a preparação do corpo (tanatopraxia), a roupa, a coroa de flores e o kit lanche.\n\nSe há parentes em cidades distantes, ou se a família prefere deixar esses itens já resolvidos, o ${plan.name} costuma ser a melhor escolha. Se todos moram perto e o valor da mensalidade pesa, o ${other.name} atende.`,
   },
   {
     question: `A tanatopraxia do ${plan.name} é um serviço à parte?`,
@@ -42,12 +42,12 @@ const FAQ: readonly PageFaq[] = [
 
 export const jsonLd = [planJsonLd(plan), faqJsonLd(FAQ, path)];
 
-export default function PlanoOnix() {
+export default function PlanoAmetista() {
   return (
     <PlanPage
       plan={plan}
-      title={`${plan.name}: plano funerário com translado em todo Goiás`}
-      lead={`O plano funerário mais completo da Fênix Funerária: ${price} por mês para o titular e até 7 dependentes, com translado em todo o estado de Goiás e Brasília, tanatopraxia, roupa e coroa de flores.`}
+      title={`${plan.name}: o plano funerário mais completo da Fênix`}
+      lead={`O plano funerário mais completo da Fênix Funerária: ${price} por mês para o titular e até 7 dependentes, com translado de até 380 km, tanatopraxia, roupa, coroa de flores e kit lanche.`}
       audience={
         <>
           <p>
@@ -57,8 +57,8 @@ export default function PlanoOnix() {
           </p>
           <p>Ele costuma ser a escolha certa quando:</p>
           <ul>
-            <li>há parentes em outras cidades de Goiás ou em Brasília, e o translado pode ser longo;</li>
-            <li>a família quer deixar incluídas a preparação do corpo (tanatopraxia), a roupa e a coroa de flores;</li>
+            <li>há parentes em cidades mais distantes, e o translado pode ser longo;</li>
+            <li>a família quer deixar incluídos a preparação do corpo (tanatopraxia), a roupa, a coroa de flores e o kit lanche;</li>
             <li>você quer usar, desde já, os descontos em clínicas e dentistas conveniados.</li>
           </ul>
         </>
@@ -66,11 +66,11 @@ export default function PlanoOnix() {
       translado={
         <>
           <p>
-            Sim. No {plan.name}, o <strong>translado vale para todo o estado de Goiás e para Brasília</strong>. Translado é o transporte do
+            Sim. No {plan.name}, o <strong>translado é de até 380 km rodados</strong>. Translado é o transporte do
             corpo entre cidades, necessário quando o falecimento acontece em um lugar e o velório ou o sepultamento será em outro.
           </p>
           <p>
-            Basta ligar para o plantão 24 horas: a equipe organiza o transporte. Para trechos fora dessa área, as condições dependem do
+            Basta ligar para o plantão 24 horas: a equipe organiza o transporte. Para trechos além desse limite, as condições dependem do
             contrato, e a equipe confirma para o seu caso na mesma ligação.
           </p>
         </>
@@ -96,7 +96,7 @@ export default function PlanoOnix() {
       ]}
       faq={FAQ}
       faqMore={{
-        label: 'Veja "O Plano Ônix cobre translado para Brasília?" nas perguntas frequentes',
+        label: 'Veja "O plano cobre translado para Brasília?" nas perguntas frequentes',
         href: '/perguntas-frequentes#translado-brasilia',
       }}
     />

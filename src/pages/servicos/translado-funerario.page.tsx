@@ -9,7 +9,7 @@ const PATH = '/servicos/translado-funerario';
 export const route: RouteMeta = {
   title: 'Translado funerário em Goiás e Brasília | Fênix Funerária',
   description:
-    'Translado funerário em Goiás: até 280 km no Plano Fênix; todo o estado e Brasília no Plano Ônix. Plantão 24 horas para organizar o transporte.',
+    'Translado funerário em Goiás: até 280 km no Plano Fênix e até 380 km rodados no Plano Ametista. Plantão 24 horas para organizar o transporte.',
   breadcrumb: 'Translado funerário',
   parents: [{ name: 'Serviços', path: '/servicos' }],
   lastmod: '2026-10-02',
@@ -34,7 +34,7 @@ const FAQ: FaqItem[] = [
   {
     question: 'É preciso preparar o corpo para a viagem?',
     answer:
-      'Conforme a distância, o tempo de viagem e a duração do velório, a equipe pode indicar a conservação do corpo, chamada tanatopraxia. Ela está incluída no Plano Ônix. A equipe avalia cada caso e explica à família antes de qualquer procedimento.',
+      'Conforme a distância, o tempo de viagem e a duração do velório, a equipe pode indicar a conservação do corpo, chamada tanatopraxia. Ela está incluída no Plano Ametista. A equipe avalia cada caso e explica à família antes de qualquer procedimento.',
   },
   {
     question: 'Quem não tem plano pode pedir o translado?',
@@ -49,7 +49,7 @@ export const jsonLd = [
     name: 'Translado funerário em Goiás e Brasília',
     serviceType: 'Translado funerário',
     description:
-      'Transporte do corpo entre cidades, organizado pelo plantão 24 horas da Fênix Funerária. O Plano Fênix inclui translado de até 280 km; o Plano Ônix, em todo o estado de Goiás e Brasília.',
+      'Transporte do corpo entre cidades, organizado pelo plantão 24 horas da Fênix Funerária. O Plano Fênix inclui translado de até 280 km; o Plano Ametista, de até 380 km rodados.',
     extraCities: ['Brasília'],
   }),
   faqJsonLd(FAQ, PATH),
@@ -120,10 +120,10 @@ export default function TransladoFunerario() {
                 text: 'Translado de até 280 km. Se a distância for maior, o plantão explica como fica o trecho que passa do limite.',
               },
               {
-                plan: 'onix',
+                plan: 'ametista',
                 included: true,
-                label: 'Todo Goiás e Brasília',
-                text: 'Translado em todo o estado de Goiás e para Brasília. Pensado para famílias com parentes em cidades mais distantes.',
+                label: 'Até 380 km',
+                text: 'Translado de até 380 km rodados. Pensado para famílias com parentes em cidades mais distantes.',
               },
             ]}
           />
@@ -159,7 +159,7 @@ export default function TransladoFunerario() {
           links={[
             { label: 'Translado funerário: como funciona entre cidades', hint: 'Artigo do blog, com documentos e cuidados', href: '/blog/translado-funerario-como-funciona' },
             { label: 'Plano Fênix', hint: 'Translado de até 280 km', href: '/planos/plano-fenix' },
-            { label: 'Plano Ônix', hint: 'Translado em todo Goiás e Brasília', href: '/planos/plano-onix' },
+            { label: 'Plano Ametista', hint: 'Translado de até 380 km', href: '/planos/plano-ametista' },
             { label: 'Unidade de Aparecida de Goiânia', href: UNIT_PATHS.aparecida },
             { label: 'Unidade de Catalão', href: UNIT_PATHS.catalao },
             { label: 'Unidade de Ipameri', href: UNIT_PATHS.ipameri },

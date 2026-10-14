@@ -17,7 +17,7 @@ import {
 } from './planData';
 
 /**
- * Página de um plano (/planos/plano-fenix e /planos/plano-onix).
+ * Página de um plano (/planos/plano-fenix e /planos/plano-ametista).
  *
  * Preço, adesão e a lista de itens vêm de src/data/site.ts — a lista é
  * mostrada inteira e como está lá. O texto de cada plano (para quem é

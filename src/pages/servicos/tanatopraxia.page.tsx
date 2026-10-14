@@ -9,7 +9,7 @@ const PATH = '/servicos/tanatopraxia';
 export const route: RouteMeta = {
   title: 'Tanatopraxia em Aparecida de Goiânia | Fênix Funerária',
   description:
-    'Tanatopraxia em Aparecida de Goiânia e região: a preparação do corpo para o velório, incluída no Plano Ônix da Fênix. Plantão 24 horas para orientar.',
+    'Tanatopraxia em Aparecida de Goiânia e região: a preparação do corpo para o velório, incluída no Plano Ametista da Fênix. Plantão 24 horas para orientar.',
   breadcrumb: 'Tanatopraxia',
   parents: [{ name: 'Serviços', path: '/servicos' }],
   lastmod: '2026-10-02',
@@ -24,7 +24,7 @@ const FAQ: FaqItem[] = [
   {
     question: 'Podemos escolher a roupa e pedir cuidados com a aparência?',
     answer:
-      'Sim. Se a família quiser vestir a pessoa com uma roupa de que ela gostava, avise a equipe no primeiro contato: ela orienta como proceder e o momento certo de entregar a peça. Pedidos sobre o cabelo ou um objeto de fé também podem ser combinados.\n\nNo Plano Ônix, o terno masculino ou a roupa feminina já estão incluídos.',
+      'Sim. Se a família quiser vestir a pessoa com uma roupa de que ela gostava, avise a equipe no primeiro contato: ela orienta como proceder e o momento certo de entregar a peça. Pedidos sobre o cabelo ou um objeto de fé também podem ser combinados.\n\nNo Plano Ametista, o terno masculino ou a roupa feminina já estão incluídos.',
   },
   {
     question: 'A tanatopraxia atrasa o início do velório?',
@@ -44,7 +44,7 @@ export const jsonLd = [
     name: 'Tanatopraxia (preparação do corpo para o velório)',
     serviceType: 'Tanatopraxia',
     description:
-      'Preparação do corpo para o velório: higienização, conservação temporária e cuidado com a aparência. Incluída no Plano Ônix da Fênix Funerária.',
+      'Preparação do corpo para o velório: higienização, conservação temporária e cuidado com a aparência. Incluída no Plano Ametista da Fênix Funerária.',
   }),
   faqJsonLd(FAQ, PATH),
 ];
@@ -58,8 +58,8 @@ export default function Tanatopraxia() {
       width="prose"
       cta={{
         title: 'Quer a tanatopraxia incluída no plano?',
-        text: 'O Plano Ônix inclui a preparação do corpo, a roupa e a coroa de flores. Fale com a equipe e tire as suas dúvidas sem compromisso.',
-        whatsappMessage: 'Olá, gostaria de informações sobre o Plano Ônix, que inclui a tanatopraxia.',
+        text: 'O Plano Ametista inclui a preparação do corpo, a roupa e a coroa de flores. Fale com a equipe e tire as suas dúvidas sem compromisso.',
+        whatsappMessage: 'Olá, gostaria de informações sobre o Plano Ametista, que inclui a tanatopraxia.',
       }}
     >
       <div className="space-y-12">
@@ -108,15 +108,15 @@ export default function Tanatopraxia() {
         <section aria-labelledby="tanato-planos">
           <h2 id="tanato-planos" className={H2}>Em qual plano a tanatopraxia está incluída</h2>
           <p className="mt-3 mb-5 text-text-main/80 leading-relaxed">
-            A tanatopraxia faz parte do Plano Ônix, junto com a roupa e a coroa de flores.
+            A tanatopraxia faz parte do Plano Ametista, junto com a roupa e a coroa de flores.
           </p>
           <PlanCards
             items={[
               {
-                plan: 'onix',
+                plan: 'ametista',
                 included: true,
                 label: 'Incluída',
-                text: 'Preparação do corpo (tanatopraxia), terno masculino ou roupa feminina e coroa de flores, além do translado em todo Goiás e Brasília.',
+                text: 'Preparação do corpo (tanatopraxia), terno masculino ou roupa feminina, coroa de flores e kit lanche, além do translado de até 380 km.',
               },
               {
                 plan: 'fenix',
@@ -153,7 +153,7 @@ export default function Tanatopraxia() {
           title="Para saber mais"
           links={[
             { label: 'O que é tanatopraxia e quando ela é necessária', hint: 'Artigo do blog, com perguntas para fazer à funerária', href: '/blog/o-que-e-tanatopraxia' },
-            { label: 'Plano Ônix', hint: 'Inclui tanatopraxia, roupa e coroa de flores', href: '/planos/plano-onix' },
+            { label: 'Plano Ametista', hint: 'Inclui tanatopraxia, roupa e coroa de flores', href: '/planos/plano-ametista' },
             { label: 'Translado funerário', hint: 'Transporte entre cidades', href: '/servicos/translado-funerario' },
             { label: 'Unidade de Aparecida de Goiânia', href: UNIT_PATHS.aparecida },
             { label: 'Unidade de Catalão', href: UNIT_PATHS.catalao },

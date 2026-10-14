@@ -26,14 +26,14 @@ export const META_PIXEL_ID = ''; // ex.: '123456789012345'
  *  - abrir_whatsapp         botão que abre o seletor de unidade (a conversa
  *                           em si é contada no clique_whatsapp seguinte)
  *  - clique_como_chegar     link de mapa
- *  - clique_proposta_plano_fenix / clique_proposta_plano_onix
+ *  - clique_proposta_plano_fenix / clique_proposta_plano_ametista
  *  - envio_formulario       formulário de proposta enviado (sem dados pessoais)
  *  - formulario_bloqueado   envio barrado pelo filtro de robôs
  *  - page_view              troca de página sem recarregar
  *  - o que chegar pelo evento `fenix:evento` (ex.: busca da FAQ)
  *
  * Como marcar um link: `data-evento="clique_whatsapp" data-unidade="catalao"
- * data-contexto="plano-onix"` (e, se quiser dizer em que parte da página o
+ * data-contexto="plano-ametista"` (e, se quiser dizer em que parte da página o
  * botão está, `data-origem="rodape"`). Links `tel:` e `wa.me` sem `data-evento` são
  * reconhecidos sozinhos, e a unidade é deduzida pelo número.
  *

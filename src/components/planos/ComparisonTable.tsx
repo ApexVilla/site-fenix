@@ -4,7 +4,7 @@ import { PLANS } from '../../data/site';
 import { PLAN_PATHS, comparisonRows, type ComparisonRow, type PlanId } from './planData';
 
 /**
- * Tabela Fênix × Ônix, item a item, gerada de PLANS (src/data/site.ts).
+ * Tabela Fênix × Ametista, item a item, gerada de PLANS (src/data/site.ts).
  *
  * No celular (360 px) as três colunas cabem na tela: a largura é fixa
  * (`table-fixed`) e os rótulos compostos quebram depois da barra. A primeira

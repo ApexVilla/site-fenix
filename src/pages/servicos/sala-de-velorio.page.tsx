@@ -9,7 +9,7 @@ const PATH = '/servicos/sala-de-velorio';
 export const route: RouteMeta = {
   title: 'Sala de velório em Aparecida de Goiânia | Fênix Funerária',
   description:
-    'Sala de velório em Aparecida de Goiânia e Goiânia incluída nos planos Fênix e Ônix, com urna, flores, velas e paramentos. Plantão 24 horas.',
+    'Sala de velório em Aparecida de Goiânia e Goiânia incluída nos planos Fênix e Ametista, com urna, flores, velas e paramentos. Plantão 24 horas.',
   breadcrumb: 'Sala de velório',
   parents: [{ name: 'Serviços', path: '/servicos' }],
   lastmod: '2026-10-02',
@@ -19,12 +19,12 @@ const FAQ: FaqItem[] = [
   {
     question: 'Quem tem plano paga à parte pela sala de velório em Aparecida de Goiânia?',
     answer:
-      'A sala de velório em Aparecida de Goiânia/Goiânia faz parte da lista de itens dos planos Fênix e Ônix. Como todo o serviço funerário do plano, ela vale depois da carência de 90 dias contados a partir da adesão.',
+      'A sala de velório em Aparecida de Goiânia/Goiânia faz parte da lista de itens dos planos Fênix e Ametista. Como todo o serviço funerário do plano, ela vale depois da carência de 90 dias contados a partir da adesão.',
   },
   {
     question: 'A coroa de flores do velório está incluída?',
     answer:
-      'As flores ornamentais fazem parte dos dois planos. A coroa de flores está incluída no Plano Ônix. No Plano Fênix ela não faz parte da lista de itens; se a família quiser, o plantão informa como providenciar.',
+      'As flores ornamentais fazem parte dos dois planos. A coroa de flores está incluída no Plano Ametista. No Plano Fênix ela não faz parte da lista de itens; se a família quiser, o plantão informa como providenciar.',
   },
   {
     question: 'Podemos fazer uma oração, missa ou culto durante o velório?',
@@ -49,7 +49,7 @@ export const jsonLd = [
     name: 'Sala de velório em Aparecida de Goiânia e Goiânia',
     serviceType: 'Sala de velório',
     description:
-      'Sala de velório em Aparecida de Goiânia/Goiânia incluída nos planos Fênix e Ônix, com urna, flores ornamentais, velas, castiçais e paramentos.',
+      'Sala de velório em Aparecida de Goiânia/Goiânia incluída nos planos Fênix e Ametista, com urna, flores ornamentais, velas, castiçais e paramentos.',
   }),
   faqJsonLd(FAQ, PATH),
 ];
@@ -82,7 +82,7 @@ export default function SalaDeVelorio() {
           </p>
 
           <h2>Urna funerária, flores e paramentos: o que o plano inclui</h2>
-          <p>Nos planos Fênix e Ônix, a família conta com:</p>
+          <p>Nos planos Fênix e Ametista, a família conta com:</p>
           <ul>
             <li>remoção do corpo e cortejo;</li>
             <li>urna funerária (caixão);</li>
@@ -91,7 +91,7 @@ export default function SalaDeVelorio() {
             <li>sala de velório em Aparecida de Goiânia/Goiânia.</li>
           </ul>
           <p>
-            O Plano Ônix acrescenta a <strong>coroa de flores</strong>, o terno masculino ou a roupa feminina e a{' '}
+            O Plano Ametista acrescenta a <strong>coroa de flores</strong>, o terno masculino ou a roupa feminina e a{' '}
             <a href="/servicos/tanatopraxia">tanatopraxia</a>, que é a preparação do corpo para o velório.
           </p>
 
@@ -124,7 +124,7 @@ export default function SalaDeVelorio() {
                 text: 'Sala de velório em Aparecida de Goiânia/Goiânia, urna, flores ornamentais, velas, castiçais, suporte e paramentos.',
               },
               {
-                plan: 'onix',
+                plan: 'ametista',
                 included: true,
                 label: 'Incluída',
                 text: 'Tudo o que o Plano Fênix oferece para o velório, mais coroa de flores, roupa e tanatopraxia.',
@@ -159,7 +159,7 @@ export default function SalaDeVelorio() {
           links={[
             { label: 'Como organizar um velório: checklist para a família', hint: 'Artigo do blog', href: '/blog/como-organizar-um-velorio' },
             { label: 'Plano Fênix', hint: 'Sala de velório, urna e ornamentação', href: '/planos/plano-fenix' },
-            { label: 'Plano Ônix', hint: 'Acrescenta coroa de flores, roupa e tanatopraxia', href: '/planos/plano-onix' },
+            { label: 'Plano Ametista', hint: 'Acrescenta coroa de flores, roupa e tanatopraxia', href: '/planos/plano-ametista' },
             { label: 'Unidade de Aparecida de Goiânia', hint: 'Matriz', href: UNIT_PATHS.aparecida },
             { label: 'Unidade de Catalão', href: UNIT_PATHS.catalao },
             { label: 'Unidade de Ipameri', href: UNIT_PATHS.ipameri },
