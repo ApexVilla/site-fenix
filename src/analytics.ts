@@ -29,6 +29,7 @@ export const META_PIXEL_ID = ''; // ex.: '123456789012345'
  *  - clique_proposta_plano_fenix / clique_proposta_plano_ametista
  *  - envio_formulario       formulário de proposta enviado (sem dados pessoais)
  *  - formulario_bloqueado   envio barrado pelo filtro de robôs
+ *  - captacao_crm           pedido enviado ao CRM da Fênix (ok = true/false; sem dados pessoais)
  *  - page_view              troca de página sem recarregar
  *  - o que chegar pelo evento `fenix:evento` (ex.: busca da FAQ)
  *

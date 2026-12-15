@@ -4,11 +4,14 @@ import { FadeIn, SectionLabel, SectionTitle, WhatsAppIcon } from '../ui';
 import WhatsAppModal from '../WhatsAppModal';
 import WhatsAppLink from '../components/conversao/WhatsAppLink';
 import { mascaraTelefone, telefoneValido } from '../components/conversao/telefone';
+import { enviarCaptacao } from '../components/conversao/captacao';
 import { track } from '../analytics';
 import { PHONE, PHONE_E164, PLANS, SOCIAL, UNITS, formatPrice } from '../data/site';
 
-/* Formulário de proposta. Não há backend: o envio monta a mensagem e abre o
-   WhatsApp da unidade escolhida (WhatsAppModal).
+/* Formulário de proposta. O envio monta a mensagem e abre o WhatsApp da
+   unidade escolhida (WhatsAppModal). Em paralelo, o pedido segue para o CRM da
+   Fênix (components/conversao/captacao.ts) para a equipe atender; se o CRM
+   falhar, o WhatsApp abre do mesmo jeito.
 
    - Telefone com máscara e validação de DDD + número (10 ou 11 dígitos).
    - Erros por campo, ligados ao campo por `aria-describedby`; o foco vai para
@@ -126,6 +129,14 @@ const Contact = () => {
 📝 *Mensagem:* ${formData.message.trim() || 'Sem observações'}
 ━━━━━━━━━━━━━━━━━━━━
 🕒 _Gerado via site Fênix em ${new Date().toLocaleDateString('pt-BR')}_`;
+
+    // O CRM recebe o pedido sem esperar: o WhatsApp não depende dele.
+    void enviarCaptacao({
+      nome: formData.name,
+      telefone: formData.phone,
+      email: formData.email,
+      extras: { plano: formData.plan || undefined, cidade: formData.city || undefined, dependentes: formData.dependents || undefined },
+    }).then((ok) => track('captacao_crm', { formulario: 'proposta', ok, plano: formData.plan || 'indefinido' }));
 
     setFormattedMsg(msg);
     setIsOpen(true);

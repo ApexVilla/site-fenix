@@ -90,7 +90,13 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
                   exclusiva de personalizar o atendimento no momento do óbito;
                 </li>
                 <li>Grau de parentesco entre titular e dependentes, para fins de elegibilidade do plano;</li>
-                <li>Registros de conversas mantidas pelo WhatsApp para fins de atendimento e suporte.</li>
+                <li>Registros de conversas mantidas pelo WhatsApp para fins de atendimento e suporte;</li>
+                <li>
+                  Pedido de proposta feito pelo formulário deste site: nome, telefone, e-mail e o que você preencher
+                  (cidade, plano de interesse, número de dependentes e mensagem). O pedido fica no nosso sistema de
+                  atendimento (CRM), junto com a data, o texto que você aceitou e a página de origem do pedido, para a
+                  equipe retornar o contato.
+                </li>
               </ul>
             </article>
 
