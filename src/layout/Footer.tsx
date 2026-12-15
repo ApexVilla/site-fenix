@@ -4,6 +4,8 @@ import { CERTIFICATE, SLOGAN, SOCIAL, UNITS } from '../data/site';
 import { FOOTER_COLUMNS, UNIT_PATHS } from '../components/conversao/links';
 import { DEPOIMENTOS } from '../components/conversao/depoimentos';
 import { whatsappUrl } from '../components/conversao/whatsapp';
+import { GA4_ID, META_PIXEL_ID } from '../analytics';
+import { pedirPreferencias } from '../consentimento';
 
 /* O rodapé é o mapa do site: todas as páginas, em colunas (planos, serviços,
    ajuda, unidades). O cabeçalho fica com poucos itens; quem procura algo
@@ -125,6 +127,11 @@ const Footer = ({ home = false }: { home?: boolean }) => {
             <a href="/privacidad" className="flex items-center min-h-[48px] md:min-h-0 md:py-2 hover:text-white transition-colors">Privacidade</a>
             <a href="/terms" className="flex items-center min-h-[48px] md:min-h-0 md:py-2 hover:text-white transition-colors">Termos</a>
             <a href="/exclusao" className="flex items-center min-h-[48px] md:min-h-0 md:py-2 hover:text-white transition-colors">Exclusão de Dados</a>
+            {(GA4_ID || META_PIXEL_ID) && (
+              <button type="button" onClick={pedirPreferencias} className="flex items-center min-h-[48px] md:min-h-0 md:py-2 hover:text-white transition-colors cursor-pointer">
+                Preferências de cookies
+              </button>
+            )}
           </div>
         </div>
       </div>

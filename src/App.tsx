@@ -5,6 +5,7 @@ import { applyHead, buildHead } from './seo';
 import { initAnalytics, track } from './analytics';
 import BarraContato from './components/conversao/BarraContato';
 import { WhatsAppHost } from './components/conversao/WhatsAppLink';
+import CookieBanner from './components/CookieBanner';
 
 /**
  * Raiz do site: guarda a página atual e troca de página sem recarregar.
@@ -130,6 +131,7 @@ export default function App({ initial }: { initial: ResolvedRoute }) {
       <Component key={current.path} params={current.params} />
       <BarraContato />
       <WhatsAppHost />
+      <CookieBanner />
       <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
     </RouteContext.Provider>
   );

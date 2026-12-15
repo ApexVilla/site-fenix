@@ -1,4 +1,5 @@
 import { UNITS } from './data/site';
+import { medicaoPermitida } from './consentimento';
 
 /**
  * Medição do site — camada única, sem biblioteca de terceiros.
@@ -11,9 +12,9 @@ import { UNITS } from './data/site';
  * │ A Fênix ainda não informou os IDs do GA4 nem do Meta Pixel. Enquanto │
  * │ as constantes abaixo estiverem vazias, NENHUM script de terceiro é   │
  * │ carregado: os eventos só se acumulam em `window.dataLayer`.          │
- * │ Preenchidas, os scripts carregam sozinhos — depois da primeira       │
- * │ interação ou quando o navegador estiver ocioso, nunca antes da       │
- * │ primeira pintura. Pendência: content/confirmar/conversao.md.         │
+ * │ Preenchidas, o aviso de cookies aparece (components/CookieBanner) e  │
+ * │ os scripts só carregam se a pessoa ACEITAR (src/consentimento.ts),   │
+ * │ depois da primeira interação. Pendência: content/confirmar/.         │
  * └──────────────────────────────────────────────────────────────────────┘
  */
 export const GA4_ID = ''; // ex.: 'G-XXXXXXXXXX'
@@ -65,6 +66,10 @@ declare global {
   }
 }
 
+/** Identificador do evento, o mesmo que a Conversions API usará para a Meta não contar duas vezes. */
+const idEvento = (): string =>
+  typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
 /** Registra um evento. Nunca lança erro: medição não pode quebrar a página. */
 export function track(nome: string, params: EventParams = {}): void {
   if (typeof window === 'undefined' || !nome) return;
@@ -72,8 +77,16 @@ export function track(nome: string, params: EventParams = {}): void {
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== '') limpos[k] = v;
   try {
     (window.dataLayer = window.dataLayer || []).push({ event: nome, ...limpos });
-    if (typeof window.gtag === 'function') window.gtag('event', nome, limpos);
-    if (typeof window.fbq === 'function') window.fbq('trackCustom', nome, limpos);
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', nome, limpos);
+      if (nome === 'envio_formulario') window.gtag('event', 'generate_lead', limpos);
+    }
+    if (typeof window.fbq === 'function') {
+      window.fbq('trackCustom', nome, limpos);
+      // Eventos padrão da Meta: são eles que o otimizador de anúncios entende.
+      if (nome === 'envio_formulario') window.fbq('track', 'Lead', { content_name: String(limpos.plano ?? '') }, { eventID: idEvento() });
+      else if (nome === 'clique_whatsapp' || nome === 'clique_telefone') window.fbq('track', 'Contact', {}, { eventID: idEvento() });
+    }
   } catch {
     /* bloqueador de anúncios, extensão… segue a vida */
   }
@@ -159,7 +172,7 @@ function onCustom(event: Event): void {
 let tagsCarregadas = false;
 
 function carregarTags(): void {
-  if (tagsCarregadas) return;
+  if (tagsCarregadas || !medicaoPermitida()) return;
   tagsCarregadas = true;
 
   if (GA4_ID) {
@@ -197,9 +210,49 @@ function carregarTags(): void {
   }
 }
 
-/** Agenda os scripts de terceiros para depois da primeira interação ou do ócio. */
+/** Desliga a medição quando a pessoa recusa depois de ter aceitado: para de enviar e apaga os cookies dela. */
+function revogarTags(): void {
+  try {
+    if (GA4_ID) (window as unknown as Record<string, unknown>)[`ga-disable-${GA4_ID}`] = true;
+    if (typeof window.fbq === 'function') window.fbq('consent', 'revoke');
+    for (const par of document.cookie.split(';')) {
+      const nome = par.split('=')[0].trim();
+      if (/^(_ga|_ga_.+|_gid|_gat.*|_fbp|_fbc)$/.test(nome)) {
+        for (const dominio of [window.location.hostname, `.${window.location.hostname.replace(/^www\./, '')}`]) {
+          document.cookie = `${nome}=; Max-Age=0; path=/; domain=${dominio}`;
+        }
+        document.cookie = `${nome}=; Max-Age=0; path=/`;
+      }
+    }
+  } catch {
+    /* sem cookie para apagar */
+  }
+}
+
+/** Reativa o que foi desligado por uma recusa anterior (a pessoa mudou de ideia nas preferências). */
+function reativarTags(): void {
+  if (GA4_ID) delete (window as unknown as Record<string, unknown>)[`ga-disable-${GA4_ID}`];
+  if (typeof window.fbq === 'function') window.fbq('consent', 'grant');
+}
+
+/**
+ * Agenda os scripts de terceiros: SÓ com a escolha «aceitar» gravada (src/consentimento.ts), e depois da primeira
+ * interação ou do ócio. Sem escolha ou com «recusar», nada de terceiro carrega. A escolha pode mudar a qualquer
+ * momento (evento `fenix:consentimento`).
+ */
 function agendarTags(): () => void {
   if (!GA4_ID && !META_PIXEL_ID) return () => {};
+  const aoEscolher = (event: Event) => {
+    const aceitou = (event as CustomEvent<{ medicao: boolean }>).detail?.medicao === true;
+    if (aceitou) {
+      if (tagsCarregadas) reativarTags();
+      else carregarTags();
+    } else if (tagsCarregadas) revogarTags();
+  };
+  window.addEventListener('fenix:consentimento', aoEscolher);
+  const parar = (...fns: Array<() => void>) => () => fns.forEach((f) => f());
+  const semEscuta = () => window.removeEventListener('fenix:consentimento', aoEscolher);
+  if (!medicaoPermitida()) return semEscuta;
   const gatilhos = ['pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
   const disparar = () => {
     gatilhos.forEach((g) => window.removeEventListener(g, disparar));
@@ -208,7 +261,7 @@ function agendarTags(): () => void {
   gatilhos.forEach((g) => window.addEventListener(g, disparar, { once: true, passive: true }));
   if ('requestIdleCallback' in window) window.requestIdleCallback(disparar, { timeout: 6000 });
   else setTimeout(disparar, 4000);
-  return () => gatilhos.forEach((g) => window.removeEventListener(g, disparar));
+  return parar(semEscuta, () => gatilhos.forEach((g) => window.removeEventListener(g, disparar)));
 }
 
 /* ========== LIGAR / DESLIGAR ========== */

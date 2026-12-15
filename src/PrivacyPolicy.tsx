@@ -16,6 +16,7 @@ const SECOES = [
   { id: 'whatsapp', titulo: '7. Atendimento pelo WhatsApp', icon: MessageCircle },
   { id: 'aplicativo', titulo: '8. Aplicativo Fênix Cliente', icon: Smartphone },
   { id: 'direitos', titulo: '9. Seus direitos e como exercê-los', icon: KeyRound },
+  { id: 'cookies', titulo: '10. Cookies e medição do site', icon: Globe },
 ] as const;
 
 export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
@@ -328,6 +329,26 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
                 <a href="/exclusao" className="text-primary underline underline-offset-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1">
                   Exclusão de Dados
                 </a>.
+              </p>
+            </article>
+
+            <article id="cookies" className="scroll-mt-24">
+              <h2 className="text-xl font-serif font-bold text-text-main flex items-center gap-2 mb-4">
+                <Globe size={20} className="text-primary" aria-hidden="true" />
+                10. Cookies e medição do site
+              </h2>
+              <p className="mb-3">
+                Este site funciona só com o que é essencial. Para entender quais páginas ajudam as famílias e para medir
+                os nossos anúncios, podemos usar duas ferramentas de terceiros, <strong>somente se você aceitar</strong> no aviso de cookies:
+              </p>
+              <ul className="list-disc pl-5 space-y-1.5">
+                <li>Google Analytics (Google): páginas visitadas, tempo de visita e de onde veio o acesso, em dados estatísticos;</li>
+                <li>Meta Pixel (Meta): mede se um anúncio nosso levou a um pedido de proposta ou a uma conversa no WhatsApp.</li>
+              </ul>
+              <p className="mt-3">
+                Enquanto você não aceitar, nenhuma delas é carregada. Recusando, o site funciona do mesmo jeito. Guardamos no
+                seu aparelho apenas a sua escolha (data, aceitar ou recusar e a versão do aviso). Você pode mudar de ideia a
+                qualquer momento em «Preferências de cookies», no rodapé do site.
               </p>
             </article>
           </div>
