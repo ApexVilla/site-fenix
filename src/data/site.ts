@@ -72,7 +72,7 @@ export const UNITS: readonly Unit[] = [
     phones: [{ label: 'Plantão 24h', display: '(62) 3283-0202', tel: '+556232830202' }],
     images: ['unidades/aparecida-1', 'unidades/aparecida-2'],
     map: 'https://www.google.com/maps/search/?api=1&query=Av.+B,+Setor+Araguaia,+Aparecida+de+Goi%C3%A2nia+-+GO,+74981-150',
-    whatsapp: '556295382038',
+    whatsapp: '556232830101',
     whatsappInscricao: '556281611010',
   },
   {
