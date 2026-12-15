@@ -17,8 +17,8 @@ import { medicaoPermitida } from './consentimento';
  * │ depois da primeira interação. Pendência: content/confirmar/.         │
  * └──────────────────────────────────────────────────────────────────────┘
  */
-export const GA4_ID = ''; // ex.: 'G-XXXXXXXXXX'
-export const META_PIXEL_ID = ''; // ex.: '123456789012345'
+export const GA4_ID = 'G-D2TMRFVSY6';
+export const META_PIXEL_ID = '1672553031028589';
 
 /**
  * Eventos:
