@@ -339,14 +339,20 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               </h2>
               <p className="mb-3">
                 Este site funciona só com o que é essencial. Para entender quais páginas ajudam as famílias e para medir
-                os nossos anúncios, podemos usar duas ferramentas de terceiros, <strong>somente se você aceitar</strong> no aviso de cookies:
+                os nossos anúncios, podemos usar duas ferramentas de terceiros e um registro próprio, <strong>somente se você aceitar</strong> no aviso de cookies:
               </p>
               <ul className="list-disc pl-5 space-y-1.5">
                 <li>Google Analytics (Google): páginas visitadas, tempo de visita e de onde veio o acesso, em dados estatísticos;</li>
-                <li>Meta Pixel (Meta): mede se um anúncio nosso levou a um pedido de proposta ou a uma conversa no WhatsApp.</li>
+                <li>Meta Pixel (Meta): mede se um anúncio nosso levou a um pedido de proposta ou a uma conversa no WhatsApp;</li>
+                <li>
+                  Registro próprio, no sistema da Fênix: anotamos as páginas vistas e os cliques em WhatsApp, telefone e mapa,
+                  com a unidade, o plano de interesse e de onde veio o acesso. Não guardamos o seu IP, o modelo do aparelho nem
+                  qualquer dado que identifique você; cada visita recebe um código sorteado no navegador que vale só até você
+                  fechar a aba. Usamos apenas em relatórios internos e não compartilhamos.
+                </li>
               </ul>
               <p className="mt-3">
-                Enquanto você não aceitar, nenhuma delas é carregada. Recusando, o site funciona do mesmo jeito. Guardamos no
+                Enquanto você não aceitar, nenhuma delas é carregada nem o registro próprio é feito. Recusando, o site funciona do mesmo jeito. Guardamos no
                 seu aparelho apenas a sua escolha (data, aceitar ou recusar e a versão do aviso). Você pode mudar de ideia a
                 qualquer momento em «Preferências de cookies», no rodapé do site.
               </p>
@@ -357,7 +363,7 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
         <footer className="mt-12 pt-8 border-t border-gray-100">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-xs text-text-soft">
             <span>
-              Última atualização: <time dateTime="2026-09-22">22 de setembro de 2026</time>
+              Última atualização: <time dateTime="2026-12-16">16 de dezembro de 2026</time>
             </span>
             <span className="font-bold text-primary">Fênix Funerária</span>
           </div>

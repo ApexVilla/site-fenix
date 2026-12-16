@@ -4,7 +4,7 @@
  * Nenhum script de terceiro (Google Analytics, Meta Pixel) carrega antes de `medicao === true`.
  * Mudou o aviso? Suba VERSAO_AVISO: a pessoa é perguntada de novo. */
 
-export const VERSAO_AVISO = '2026-12-15';
+export const VERSAO_AVISO = '2026-12-16';
 const CHAVE = 'fenix_consentimento';
 
 export interface Escolha {

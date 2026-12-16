@@ -46,8 +46,9 @@ export default function CookieBanner() {
     >
       <h2 id="cookies-titulo" className="text-lg font-serif font-bold text-text-main mb-1">Cookies e medição</h2>
       <p id="cookies-texto" className="text-sm text-text-soft leading-relaxed mb-4">
-        Usamos cookies de medição (Google Analytics e Meta) para entender quais páginas ajudam as famílias e para medir
-        nossos anúncios. Eles só são carregados se você aceitar. Recusando, o site funciona do mesmo jeito. Veja os
+        Usamos medição (Google Analytics e Meta) para entender quais páginas ajudam as famílias e para medir nossos
+        anúncios, e também anotamos no sistema da Fênix, de forma anônima, as páginas vistas e os cliques no WhatsApp,
+        no telefone e no mapa. Tudo isso só funciona se você aceitar. Recusando, o site funciona do mesmo jeito. Veja os
         detalhes na{' '}
         <a href="/privacidad#cookies" className="text-primary font-bold underline underline-offset-2">Política de Privacidade</a>.
       </p>

@@ -1,5 +1,6 @@
 import { UNITS } from './data/site';
 import { medicaoPermitida } from './consentimento';
+import { aoAceitarMedicao, esquecerMetricas, ligarEnvioAoSair, registrarMetrica } from './metricas';
 
 /**
  * Medição do site — camada única, sem biblioteca de terceiros.
@@ -75,6 +76,7 @@ export function track(nome: string, params: EventParams = {}): void {
   if (typeof window === 'undefined' || !nome) return;
   const limpos: EventParams = {};
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== '') limpos[k] = v;
+  registrarMetrica(nome, limpos);
   try {
     (window.dataLayer = window.dataLayer || []).push({ event: nome, ...limpos });
     if (typeof window.gtag === 'function') {
@@ -245,14 +247,21 @@ function agendarTags(): () => void {
   const aoEscolher = (event: Event) => {
     const aceitou = (event as CustomEvent<{ medicao: boolean }>).detail?.medicao === true;
     if (aceitou) {
+      aoAceitarMedicao();
       if (tagsCarregadas) reativarTags();
       else carregarTags();
-    } else if (tagsCarregadas) revogarTags();
+    } else {
+      esquecerMetricas();
+      if (tagsCarregadas) revogarTags();
+    }
   };
   window.addEventListener('fenix:consentimento', aoEscolher);
   const parar = (...fns: Array<() => void>) => () => fns.forEach((f) => f());
   const semEscuta = () => window.removeEventListener('fenix:consentimento', aoEscolher);
   if (!medicaoPermitida()) return semEscuta;
+  // Quem já tinha aceitado e abre o site de novo: a primeira página também conta (as trocas de página sem recarregar
+  // entram por `track('page_view')`; o aceite no ato entra por `aoAceitarMedicao`).
+  aoAceitarMedicao();
   const gatilhos = ['pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
   const disparar = () => {
     gatilhos.forEach((g) => window.removeEventListener(g, disparar));
@@ -284,6 +293,7 @@ export function initAnalytics(): () => void {
   document.addEventListener('submit', onSubmit, true);
   window.addEventListener('fenix:evento', onCustom);
   const cancelarTags = agendarTags();
+  const cancelarEnvio = ligarEnvioAoSair();
 
   return () => {
     ligado = false;
@@ -291,5 +301,6 @@ export function initAnalytics(): () => void {
     document.removeEventListener('submit', onSubmit, true);
     window.removeEventListener('fenix:evento', onCustom);
     cancelarTags();
+    cancelarEnvio();
   };
 }
